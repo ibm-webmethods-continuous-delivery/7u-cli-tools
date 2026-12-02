@@ -260,10 +260,40 @@ func userAgent() string {
 	return "Mozilla/5.0 (compatible; ibmdocs/" + ToolVersion + ")"
 }
 
+// Get performs a GET against an absolute URL through the shared pacing,
+// 429 retry, request-log and --http-debug machinery and returns the body of a
+// 200 response. headers (may be nil) override the default IBM Docs headers.
+// A non-200 status is returned as *APIError.
+func (c *Client) Get(rawURL string, headers map[string]string, command, productKey string) ([]byte, error) {
+	req, err := http.NewRequest(http.MethodGet, rawURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("build request: %w", err)
+	}
+	for k, v := range headers {
+		req.Header.Set(k, v)
+	}
+	resp, err := c.do(req, command, productKey, "")
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close() //nolint:errcheck // body is consumed or discarded below
+	if resp.StatusCode != http.StatusOK {
+		return nil, &APIError{URL: rawURL, StatusCode: resp.StatusCode}
+	}
+	return io.ReadAll(resp.Body)
+}
+
 func (c *Client) do(req *http.Request, command, productKey, topicHref string) (*http.Response, error) {
-	req.Header.Set("User-Agent", userAgent())
-	req.Header.Set("Referer", "https://www.ibm.com/docs/")
-	req.Header.Set("Accept", "*/*")
+	// Defaults are IBM Docs specific; callers (e.g. Get) may pre-set their own.
+	for k, v := range map[string]string{
+		"User-Agent": userAgent(),
+		"Referer":    "https://www.ibm.com/docs/",
+		"Accept":     "*/*",
+	} {
+		if req.Header.Get(k) == "" {
+			req.Header.Set(k, v)
+		}
+	}
 
 	// Log the request URL to requests.log before sending
 	if c.requestLogPath != "" {

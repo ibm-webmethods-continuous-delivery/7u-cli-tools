@@ -30,6 +30,9 @@ const (
 	EnvCacheTTL    = "IBMDOCS_CACHE_TTL"
 	EnvProxy       = "IBMDOCS_PROXY"
 	EnvTLSCABundle = "IBMDOCS_TLS_CA_BUNDLE"
+
+	// EnvProductsBaseURL overrides the ibm.com base URL used by `product` commands.
+	EnvProductsBaseURL = "IBMDOCS_PRODUCTS_BASE_URL"
 )
 
 // Config is populated from global flags and passed into every command.

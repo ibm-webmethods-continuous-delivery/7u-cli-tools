@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - ibmdocs
+
+### Added
+- **`ibmdocs product` (alias `p`)** — IBM product discovery on `https://www.ibm.com/products` (PRD §5.11, §7.5, §10.5, §17.5):
+  - `product search`, `suggest`, `ai-summary`, `get`, `catalog`; `search --json`/`--url-only`, `get --stdout`/`--json`/`--refresh`.
+  - `product get <slug-or-url>` exports clean Markdown to `<data>/kb/products/<slug>.md` (slugs are validated; nested slugs supported) and caches the raw page under `cache/products/` (honours `--cache-ttl`).
+  - DOM-based parsing with `golang.org/x/net/html` (now a direct dependency); shared pacing, 429 retry, `requests.log` (`command: "product"`), `--http-debug`, proxy and TLS options.
+  - `--products-base-url` / `IBMDOCS_PRODUCTS_BASE_URL` to override the ibm.com base URL.
+- `kb/INDEX.md` lists the fetched product overviews.
+- `ibmdocs` agent skill: product discovery workflow.
+
+### Fixed
+- `build-kb` no longer fails with "walk cache" when `cache/content` does not exist yet.
+
+### Notes
+- `kb/products/` is skipped by `build-kb` index generation and by `trim`.
+- IBM serves only page sizes 10, 20 and 30 for `product search --size`.
+
 ## [Unreleased] - archictl
 
 ### Added

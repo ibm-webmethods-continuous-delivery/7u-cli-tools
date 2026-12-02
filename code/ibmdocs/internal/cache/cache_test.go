@@ -93,3 +93,23 @@ func TestValid(t *testing.T) {
 		t.Error("an entry older than the ttl should be reported as stale")
 	}
 }
+
+func TestKeyProductAndRawRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	got := filepath.ToSlash(KeyProduct("data", "pages/integration/flow-pilot.html"))
+	if got != "data/cache/products/pages/integration/flow-pilot.html" {
+		t.Errorf("KeyProduct = %q", got)
+	}
+
+	path := KeyProduct(dir, "pages/mq.html")
+	if err := SaveRaw(path, []byte("<html/>")); err != nil {
+		t.Fatal(err)
+	}
+	b, err := LoadRaw(path)
+	if err != nil || string(b) != "<html/>" {
+		t.Errorf("LoadRaw = %q, %v", b, err)
+	}
+	if _, err := os.Stat(path + ".tmp"); !os.IsNotExist(err) {
+		t.Errorf("temp file left behind: %v", err)
+	}
+}

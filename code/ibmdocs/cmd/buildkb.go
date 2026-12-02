@@ -2,7 +2,9 @@ package cmd
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -66,7 +68,9 @@ under kb/, applying YAML frontmatter and updating INDEX.md files. Idempotent.`,
 			entries = append(entries, entry{productKey, topicID, lang, path})
 			return nil
 		})
-		if err != nil {
+		// No cache/content yet (e.g. only `product get` was used): nothing to
+		// convert, but the indexes below must still be rebuilt.
+		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return fmt.Errorf("walk cache: %w", err)
 		}
 
@@ -241,6 +245,9 @@ func rebuildIndexes(dataDir string) error {
 			return err
 		}
 		rel, _ := filepath.Rel(kbDir, path)
+		if kb.IsProductsPath(rel) {
+			return nil
+		}
 		parts := strings.Split(filepath.ToSlash(rel), "/")
 		if len(parts) < 3 || parts[len(parts)-2] == "" {
 			return nil

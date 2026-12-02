@@ -1,0 +1,89 @@
+{
+ "searchType": "product",
+ "defaultPageSize": 30,
+ "definitions": {
+  "facetDefinitions": {
+   "field_keyword_02": {
+    "id": "field_keyword_02",
+    "title": "Buy now availability",
+    "facetType": "keyword",
+    "tagPath": null,
+    "i18nKey": "search.facet.buy-now-availability",
+    "startLevel": 0,
+    "allowMultiple": false,
+    "operator": "",
+    "size": 50,
+    "viewType": "",
+    "sortKey": "_key",
+    "sortOrder": "asc",
+    "showCount": false
+   },
+   "field_hierarchy_07": {
+    "id": "field_hierarchy_07",
+    "title": "Product Categories",
+    "facetType": "hierarchical",
+    "tagPath": "/content/cq:tags/taxonomy/marketing_entities",
+    "i18nKey": "search.facet.product-categories",
+    "startLevel": 2,
+    "allowMultiple": false,
+    "operator": "",
+    "size": 50,
+    "viewType": "expandable",
+    "sortKey": "_key",
+    "sortOrder": "asc",
+    "showCount": false
+   },
+   "field_hierarchy_01": {
+    "id": "field_hierarchy_01",
+    "title": "Product Types",
+    "facetType": "hierarchical",
+    "tagPath": "/content/cq:tags/taxonomy/product_types",
+    "i18nKey": "search.facet.product-types",
+    "startLevel": 2,
+    "allowMultiple": false,
+    "operator": "",
+    "size": 50,
+    "viewType": "expandable",
+    "sortKey": "_key",
+    "sortOrder": "asc",
+    "showCount": false
+   }
+  },
+  "sortDefinitions": [
+   {
+    "key": "pageviews",
+    "label": "Most Popular",
+    "i18nKey": "search.sort.most-popular",
+    "order": "desc"
+   },
+   {
+    "key": "title.keyword",
+    "label": "Title A-Z",
+    "i18nKey": "search.sort.title-az",
+    "order": "asc"
+   },
+   {
+    "key": "title.keyword",
+    "label": "Title Z-A",
+    "i18nKey": "search.sort.title-za",
+    "order": "desc"
+   }
+  ]
+ },
+ "searchResponse": {
+  "pagination": {
+   "total": 656,
+   "page": 1,
+   "pageStart": 1,
+   "pageEnd": 30,
+   "pageSize": 30,
+   "totalPages": 22,
+   "showLeftEllipsis": false,
+   "showRightEllipsis": true,
+   "visiblePages": [
+    2,
+    3
+   ]
+  }
+ }
+}

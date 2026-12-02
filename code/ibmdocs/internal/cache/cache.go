@@ -65,6 +65,31 @@ func KeyContent(dataDir, productKey, href, lang string) string {
 	return filepath.Join(dataDir, "cache", "content", filepath.FromSlash(productKey), filepath.FromSlash(clean), lang+".json")
 }
 
+// KeyProduct returns the filesystem path for a raw product-catalog cache
+// entry: <dataDir>/cache/products/<name>. name is a slash-separated relative
+// path such as "pages/webmethods-integration.html" or "catalog.json".
+func KeyProduct(dataDir, name string) string {
+	return filepath.Join(dataDir, "cache", "products", filepath.FromSlash(name))
+}
+
+// LoadRaw reads the raw cache file at path.
+func LoadRaw(path string) ([]byte, error) { return os.ReadFile(path) }
+
+// SaveRaw atomically writes raw bytes to path (write to temp + rename).
+func SaveRaw(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("cache mkdir: %w", err)
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return fmt.Errorf("cache write tmp: %w", err)
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		return fmt.Errorf("cache rename: %w", err)
+	}
+	return nil
+}
+
 // Valid reports whether the cache file at path is present and within ttl.
 // A ttl of 0 (or less) always reports the entry as stale, forcing a re-fetch.
 func Valid(path string, ttl time.Duration) bool {

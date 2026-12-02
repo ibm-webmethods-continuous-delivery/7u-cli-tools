@@ -80,6 +80,30 @@ ibmdocs search "<keyword>" --url-only --latest-only
 
 > `search` makes no writes to disk — safe to run without a `--data` mount.
 
+### Product discovery on ibm.com/products (when the product is not known yet)
+
+When you only know a capability or a vague name ("which IBM product does managed file transfer?"),
+use the `product` commands first, then bridge to the documentation:
+
+```sh
+ibmdocs product suggest "<prefix>"          # autocomplete keywords
+ibmdocs product search "<query>"            # slugs, URLs and one-line descriptions
+ibmdocs product ai-summary "<query>"        # watsonx comparison and "best if" recommendations
+ibmdocs product get <slug-or-url>           # overview -> <data-dir>/kb/products/<slug>.md
+```
+
+1. `product search` / `suggest` to find the authoritative product name and `slug`.
+2. `product ai-summary` to compare candidate products.
+3. `product get <slug>`, then read `<data-dir>/kb/products/<slug>.md`.
+4. Take the `https://www.ibm.com/docs/...` links from its `## Related Documentation` section and pass
+   them to `ibmdocs fetch "<url>" --recursive --depth 2` (Step 4) for the deep technical content.
+
+Notes: `product search --size` is honoured only for 10, 20 and 30 (anything else returns 30; read the
+`range` in the output). `product get` and `product catalog` reuse the cache within `--cache-ttl`;
+`--refresh` forces a re-fetch. `[RATE LIMIT]` handling is the same as for `fetch`. Product overviews are
+marketing-level content: cite them as `https://www.ibm.com/products/<slug>`, and never use them for API or
+configuration details.
+
 ---
 
 ## Step 4 — Fetch the documentation
@@ -201,6 +225,11 @@ ibmdocs build-kb
 | Command | Purpose |
 |---|---|
 | `ibmdocs search "<term>" --latest-only` | Discover IBM Docs URLs for a product |
+| `ibmdocs product search "<query>"` | Discover IBM products (slug, URL, description) on ibm.com/products |
+| `ibmdocs product suggest "<prefix>"` | Autocomplete product keywords |
+| `ibmdocs product ai-summary "<query>"` | watsonx product comparison |
+| `ibmdocs product get <slug>` | Product overview -> `kb/products/<slug>.md` |
+| `ibmdocs product catalog` | Catalog size, facets, sort options |
 | `ibmdocs fetch "<url>"` | Fetch a single topic |
 | `ibmdocs fetch "<url>" --recursive --depth 2` | Fetch topic + 2 levels of children |
 | `ibmdocs fetch "<url>" --recursive --refresh` | Force a re-fetch, ignoring the cache TTL |

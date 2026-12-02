@@ -245,7 +245,47 @@ func WriteIndexMD(dataDir, productKey string, topics []Topic) error {
 	return os.WriteFile(filepath.Join(dir, "INDEX.md"), []byte(sb.String()), 0o644)
 }
 
-// WriteTopLevelIndex writes kb/INDEX.md across all products.
+// ProductsDir is the kb/ sub-folder that holds product overview pages
+// (`ibmdocs product get`). It is not a documentation product key: index and
+// trim walkers must skip it.
+const ProductsDir = "products"
+
+// IsProductsPath reports whether a kb-relative, slash-separated path lies
+// inside kb/products/.
+func IsProductsPath(rel string) bool {
+	return strings.HasPrefix(filepath.ToSlash(rel), ProductsDir+"/")
+}
+
+// WriteProductFile writes kb/products/<slug>.md. slug may contain "/" and must
+// already be validated (see products.Client.NormalizeSlug).
+func WriteProductFile(dataDir, slug, markdown string) (string, error) {
+	path := filepath.Join(dataDir, "kb", ProductsDir, filepath.FromSlash(slug)+".md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	return path, os.WriteFile(path, []byte(markdown), 0o644)
+}
+
+// listProductSlugs returns the slugs of all kb/products/**.md files, sorted.
+func listProductSlugs(dataDir string) []string {
+	root := filepath.Join(dataDir, "kb", ProductsDir)
+	var slugs []string
+	_ = filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".md") {
+			return nil
+		}
+		rel, rerr := filepath.Rel(root, path)
+		if rerr == nil {
+			slugs = append(slugs, strings.TrimSuffix(filepath.ToSlash(rel), ".md"))
+		}
+		return nil
+	})
+	sort.Strings(slugs)
+	return slugs
+}
+
+// WriteTopLevelIndex writes kb/INDEX.md across all products, plus a Products
+// section listing every kb/products/*.md overview page found on disk.
 func WriteTopLevelIndex(dataDir string, productTopicCounts map[string]int) error {
 	now := time.Now().UTC().Format("2006-01-02 15:04 UTC")
 	var sb strings.Builder
@@ -262,6 +302,14 @@ func WriteTopLevelIndex(dataDir string, productTopicCounts map[string]int) error
 		fmt.Fprintf(&sb, "| `%s` | %d | [INDEX.md](%s/INDEX.md) |\n", pk, n, pk)
 	}
 	sb.WriteString("\n")
+
+	if slugs := listProductSlugs(dataDir); len(slugs) > 0 {
+		sb.WriteString("## IBM Product Overviews\n\n| Product | Page |\n|---|---|\n")
+		for _, s := range slugs {
+			fmt.Fprintf(&sb, "| `%s` | [%s.md](%s/%s.md) |\n", s, s, ProductsDir, s)
+		}
+		sb.WriteString("\n")
+	}
 
 	if err := os.MkdirAll(filepath.Join(dataDir, "kb"), 0o755); err != nil {
 		return err

@@ -10,7 +10,7 @@ The host needs only `docker compose`. Building, testing, linting, and the VS Cod
 
 | Tool | Image | Purpose | Agent Skill |
 |---|---|---|---|
-| [`ibmdocs`](code/ibmdocs) | `iwcd-ibmdocs-s:scratch` | Fetches IBM product documentation from the public API, caches locally, and exports agent-ready Markdown | [`code/ibmdocs/SKILL.md`](code/ibmdocs/SKILL.md) |
+| [`ibmdocs`](code/ibmdocs) | `iwcd-ibmdocs-s:scratch` | Fetches IBM product documentation from the public API, discovers IBM products on ibm.com/products, caches locally, and exports agent-ready Markdown | [`code/ibmdocs/SKILL.md`](code/ibmdocs/SKILL.md) |
 | [`archictl`](code/archictl) | `iwcd-archictl-s:scratch` | Converts Archi (`.archimate`) models to compact YAML and back, with validated, deterministic edit commands | [`code/archictl/SKILL.md`](code/archictl/SKILL.md) |
 
 ---
