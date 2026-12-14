@@ -1,0 +1,939 @@
+<html><head><title>IBM Integration - IBM Community</title></head><body>
+<div id="MainCopy_ctl22_EntryTitlePanel" class="row entry-title margin-top-large title-row-background">
+<div class="col-md-8">
+<h2>
+Helm Charts: Deploying webMethods Components in Kubernetes&nbsp;
+</h2>
+</div>
+<div class="col-md-4">
+<div class="row text-right padding-top-medium">
+<div class="col-md-6 ideation-following-icon-container no-padding-right padding-sm-top">
+</div>
+<div class="col-md-6">
+<div id="MainCopy_ctl22_EntryRating1_ItemRating_CommentPanel" class="CommentPanel ItemRatingCommentPanel">
+<div id="MainCopy_ctl22_EntryRating1_ItemRating_likeRatingContainer" class="" style="margin-top:5px;">
+<a id="MainCopy_ctl22_EntryRating1_ItemRating_lbLike" title="Like this item." class="btn btn-sm btn-default-override" role="button" href="javascript:__doPostBack(&#39;ctl00$MainCopy$ctl22$EntryRating1$ItemRating$lbLike&#39;,&#39;&#39;)">Like</a>
+</div>
+<!-- Recommend button -->
+<!-- End of Recommend Button -->
+<!-- tooltip element -->
+</div>
+<div class="Score">
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="ContentUserControl">
+<div class='margin-bottom-medium'></div>
+</div><div class="ContentUserControl">
+</div><div class="ContentItemHtml share-links"><div class="HtmlContent"><div class="dropdown"><button class="dropdown-toggle" id="menu1" type="button" data-toggle="dropdown">Share<i class="fa-regular fa-share"></i></button>
+<ul class="dropdown-menu" role="menu" aria-labelledby="menu1">
+<li role="presentation" class="mysocial"><a class="linkedin-share-btn" href="#" target="_blank" rel="noopener">Share on LinkedIn</a></li>
+<li role="presentation" class="mysocial"><a class="x-share-btn" href="#" target="_blank" rel="noopener">Share on X</a></li>
+<li role="presentation" class="mysocial"><a class="fb-share-btn" href="#" target="_blank" rel="noopener">Share on Facebook</a></li>
+</ul>
+</div></div><div class="HtmlFooter"></div></div></div></div><div class="row row-wide clearfix    pad-48 "><div class="col-md-9 section4"><div class="ContentUserControl">
+<div id="MainCopy_ctl30_DetailPanel">
+<div class="row">
+<div class="col-md-12">
+<div class="flex-container text-muted pull-right">
+<div class="timeAgoFormat">
+11/07/23 03:03 AM
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-2 col-sm-2 text-center">
+<div class=''>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl30_ProfileImage_pnlProfileImage" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl30_ProfileImage_imgProfile_lnkDisplay" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl30_ProfileImage_imgProfile_imgNoImage" title="webMethods Community Member" height="70" width="70" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Orange.svg" alt="" /></a>
+</div>
+</div>
+</div>
+<div id="MainCopy_ctl30_ProfileImage_UserNameLinkContainer" class="form-group">
+<div class="col-md-12">
+<a id="MainCopy_ctl30_ProfileImage_NameLink" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-10 col-sm-10">
+<div class="row margin-bottom-medium">
+<div class="col-md-12">
+<p>
+<div data-theme-toc="true"> </div>
+<p></p><div class="lightbox-wrapper"><a class="lightbox" href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/a5f71cc0e861dadcaa55a0affbaf939fd25a1090.jpeg" data-download-href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files2/nGcdxeV422y8mUpVC6fwlanBqg0.jpeg" title="pirate" rel="noopener nofollow ugc"><img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/a5f71cc0e861dadcaa55a0affbaf939fd25a1090_2_495x499.jpeg" alt="pirate" data-base62-sha1="nGcdxeV422y8mUpVC6fwlanBqg0" width="495" height="499" srcset="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/a5f71cc0e861dadcaa55a0affbaf939fd25a1090_2_495x499.jpeg, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/a5f71cc0e861dadcaa55a0affbaf939fd25a1090_2_742x748.jpeg 1.5x, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/a5f71cc0e861dadcaa55a0affbaf939fd25a1090_2_990x998.jpeg 2x" data-dominant-color="6C5143"><div class="meta"><span class="filename">pirate</span><span class="informations">2245×2264 1.64 MB</span></div></a></div><p></p>
+<h2><a name="introduction-1" class="anchor" href="#introduction-1"></a>Introduction</h2>
+<p>We bring you exciting news from the forefront of innovation. We have recently released a comprehensive set of Helm charts for deploying webMethods components, including the API Gateway, Developer Portal, MyWebMethods Server, Universal Messaging, and Microservices Runtime, in a Kubernetes environment on GitHub (<a href="https://github.com/SoftwareAG/webmethods-helm-charts" class="inline-onebox" rel="noopener nofollow ugc">GitHub - SoftwareAG/webmethods-helm-charts: This repository contains a collection of Helm charts for various webMethods components.</a>). Join us on this voyage of seamless deployment as we explore the power of Helm charts with clear and concise instructions.</p>
+<h2><a name="getting-helm-ready-2" class="anchor" href="#getting-helm-ready-2"></a>Getting Helm-Ready</h2>
+<p>Before we embark on this journey, let’s ensure we have all the necessary tools at our disposal. Begin by installing Helm on your system. If you haven’t done so already, visit the Helm website (<a href="https://helm.sh" rel="noopener nofollow ugc">https://helm.sh</a>) for installation instructions. Remember, Helm will serve as our trusted compass throughout this adventure!</p>
+<h3><a name="helm-in-60-seconds-3" class="anchor" href="#helm-in-60-seconds-3"></a>Helm in 60 seconds</h3>
+<p><strong>Helm</strong> is a package manager for Kubernetes that simplifies the deployment and management of containerized applications. It uses “charts” to package Kubernetes resources and configurations, allowing for easy installation, upgrades, and customization.</p>
+<p>Helm repositories store charts and the Helm CLI helps users interact with and manage releases of these charts in Kubernetes clusters.</p>
+<p>The workflow for using Helm is as follows:</p>
+<ul>
+<li>Create or obtain a Helm chart (like the webMethods helm chart library) that describes your application (1).</li>
+<li>Customize the chart’s configuration by creating a values file or specifying values on the command line.</li>
+<li>Use the Helm CLI to install the chart, specifying the values and release name (2).</li>
+<li>Helm generates Kubernetes manifests based on the chart and values, deploys them to your cluster, and tracks the release (3,4).</li>
+</ul>
+<p></p><div class="lightbox-wrapper"><a class="lightbox" href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/02c16890e10119c54b730cffecba71baea2b7dbe.png" data-download-href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files2/onkv2Mfd7n7zYa5jra9gV5svPo.png" title="helm-overview" rel="noopener nofollow ugc"><img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/02c16890e10119c54b730cffecba71baea2b7dbe_2_690x355.png" alt="helm-overview" data-base62-sha1="onkv2Mfd7n7zYa5jra9gV5svPo" width="690" height="355" srcset="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/02c16890e10119c54b730cffecba71baea2b7dbe_2_690x355.png, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/02c16890e10119c54b730cffecba71baea2b7dbe_2_1035x532.png 1.5x, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/02c16890e10119c54b730cffecba71baea2b7dbe_2_1380x710.png 2x" data-dominant-color="389CD4"><div class="meta"><span class="filename">helm-overview</span><span class="informations">4267×2200 464 KB</span></div></a></div><p></p>
+<p>You can use Helm to upgrade, roll back, or uninstall releases as needed.</p>
+<h3><a name="installing-helm-4" class="anchor" href="#installing-helm-4"></a>Installing Helm</h3>
+<p>Helm is available for Linux, macOS, and Windows. You can install Helm using a package manager or download the binary and install it manually. Install Helm on a Linux System via the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">curl https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3 | bash
+</code></pre>
+<p>For Windows and macOS, visit the Helm website for installation instructions at <a href="https://helm.sh/docs/intro/install/" class="inline-onebox" rel="noopener nofollow ugc">Helm | Installing Helm</a>.</p>
+<h2><a name="deploying-webmethods-with-helm-5" class="anchor" href="#deploying-webmethods-with-helm-5"></a>Deploying webMethods with Helm</h2>
+<p>With our newly acquired webMethods Helm charts, deploying webMethods components becomes a breeze. Utilizing the Helm command, we can effortlessly deploy any webMethods component within our Kubernetes cluster. Let’s set sail by running the following commands in your terminal:</p>
+<h3><a name="adding-the-webmethods-helm-repository-6" class="anchor" href="#adding-the-webmethods-helm-repository-6"></a>Adding the webMethods Helm repository</h3>
+<pre data-code-wrap="shell"><code class="lang-shell">helm repo add webmethods https://open-source.softwareag.com/webmethods-helm-charts/charts
+</code></pre>
+<h3><a name="listing-the-available-webmethods-helm-charts-7" class="anchor" href="#listing-the-available-webmethods-helm-charts-7"></a>Listing the available webMethods Helm charts</h3>
+<p>You can view the available charts via:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm search repo webmethods
+</code></pre>
+<p>Which should result in the following output:</p>
+<pre><code class="lang-auto">NAME                            CHART VERSION   APP VERSION     DESCRIPTION
+webmethods/mywebmethodsserver   1.0.0           10.15           My webMethods Server (MWS) Helm Chart for Kuber...
+webmethods/apigateway           1.0.0           10.15           API Gateway Helm Chart for Kubernetes
+webmethods/common               1.0.0           1.0.0           A Library Helm Chart for grouping common logic ...
+webmethods/developerportal      1.0.0           10.15           webMethods Developer Portal Helm Chart for Kube...
+webmethods/microservicesruntime 1.0.0           10.15           Microservices Runtime (MSR) Helm Chart for Kube...
+webmethods/universalmessaging   1.0.0           10.15           Universal Messaging (UM) Helm Chart for Kubernetes
+</code></pre>
+<h3><a name="install-webmethods-components-8" class="anchor" href="#install-webmethods-components-8"></a>Install webMethods components</h3>
+<p>To install any of the webMethods components use the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm install &lt;my-release&gt; webmethods/&lt;component-name&gt;
+</code></pre>
+<p>Replace <code>&lt;component-name&gt;</code> with the specific webMethods component you wish to deploy, such as <code>apigateway</code>, <code>developerportal</code>, <code>mywebmethods</code>, <code>universalmessaging</code>, or <code>microservicesruntime</code>. And replace <code>&lt;my-release&gt;</code> with the name of your release.</p>
+<p>Sit back and observe as Helm charts expertly handle the provisioning and orchestration of your chosen webMethods component.</p>
+<h2><a name="upgrading-with-helm-9" class="anchor" href="#upgrading-with-helm-9"></a>Upgrading with Helm</h2>
+<p>In the ever-evolving realm of technology, it is vital to keep your webMethods components up to date. Helm charts simplify the process of upgrading your components to the latest versions. To upgrade a webMethods component, execute the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm upgrade &lt;my-release&gt; webmethods/&lt;component-name&gt;
+</code></pre>
+<p>By utilizing the <code>upgrade</code> command, you can ensure that your webMethods components remain current, benefitting from the latest features and improvements.</p>
+<p>Please note, if you are using StatefulSets, you must use the <code>helm upgrade --force</code> command to force the upgrade - in this case, the upgrade will be performed one pod at a time. In some cases depending on your scenario, you may need to delete the StatefulSet and re-create it.</p>
+<p>In CI/CD pipelines you may want to use the <code>helm upgrade --install</code> command to install the chart if it does not exist, or upgrade it if it does exist.</p>
+<h2><a name="configuring-helm-charts-10" class="anchor" href="#configuring-helm-charts-10"></a>Configuring Helm Charts</h2>
+<p>Helm charts offer an array of configuration options to tailor your deployments according to your specific requirements. Customization is made simple by overriding default settings or specifying custom values. For instance, to modify the number of replicas in your webMethods component deployment, use the <code>--set</code> flag:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm upgrade &lt;my-release&gt; webmethods/&lt;component-name&gt; --set replicaCount=3
+</code></pre>
+<p>With this capability, you can adapt the scale and behavior of your webMethods components to suit your needs effectively.</p>
+<h2><a name="rollback-and-recovery-11" class="anchor" href="#rollback-and-recovery-11"></a>Rollback and Recovery</h2>
+<p>While sailing these technological waters, we may encounter rough patches and unforeseen challenges. Fear not, for Helm charts provide a rollback mechanism, allowing us to revert to previous versions and restore stability to our deployments. In the event of a failed upgrade, execute the following command to initiate a rollback:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm rollback &lt;my-release&gt; 1
+</code></pre>
+<p>This powerful command allows us to navigate away from troubled waters and regain a solid foundation for our webMethods components (in this case back to revision 1).</p>
+<p>A word of caution, however, the rollback command will only work if the chart has not changed between the current and previous versions. If the chart has changed, you will need to use the <code>--force</code> flag to force the rollback (in our webMethods chart library we will ensure that versions are not altered and new versions are released in case of changes - however, if you fork or copy the charts you will need to consider versioning also).</p>
+<p>Also in some cases, a rollback may not be possible, for example, if you have dependent backing services such as databases that have been updated and are no longer compatible with the previous version of the webMethods component. In this case, you will need to restore the database to a previous backup (or attach Helm Chart Hooks (see <a href="https://helm.sh/docs/topics/charts_hooks/#helm" rel="noopener nofollow ugc">Chart Hooks</a>), that perform specific rollback jobs to support you with this), keep this in mind when handling with stateful components.</p>
+<h2><a name="uninstalling-with-helm-12" class="anchor" href="#uninstalling-with-helm-12"></a>Uninstalling with Helm</h2>
+<p>If you wish to remove a webMethods component from your Kubernetes cluster, you can use the <code>uninstall</code> command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm uninstall &lt;my-release&gt;
+</code></pre>
+<p>This command will remove all Kubernetes resources associated with the release, including pods, services, and persistent volumes. Helm does this by deleting all resources associated with the release, except for Secrets, ConfigMaps, and PersistentVolumeClaims. These resources are not deleted by default because they may contain valuable data that you may wish to preserve. If you wish to delete these resources, you can use the <code>--purge</code> flag:</p>
+<h2><a name="webmethods-helm-chart-library-13" class="anchor" href="#webmethods-helm-chart-library-13"></a>webMethods Helm Chart Library</h2>
+<p>The webMethods Helm Chart Library is a collection of Helm charts for deploying webMethods components in a Kubernetes environment. Chart sources, documentation, and examples are available on the Software AG Github repository at: <a href="https://github.com/SoftwareAG/webmethods-helm-charts" class="inline-onebox" rel="noopener nofollow ugc">GitHub - SoftwareAG/webmethods-helm-charts: This repository contains a collection of Helm charts for various webMethods components.</a></p>
+<p>Our helm charts have been designed to offer a consistent and intuitive experience for deploying webMethods components in Kubernetes. The charts are based on our official Software AG container images from <a href="https://containers.softwareag.com">https://containers.softwareag.com</a> or if required, provide information on how to build your custom webMethods images) for each component and are configured to use Kubernetes resources such as StatefulSets, Deployments, Services, ConfigMaps, Ingresses, Secrets, etc. The charts also support the use of persistent volumes for storing data if required.</p>
+<p>If you need to extend certain components, the charts provide a mechanism for adding also additional Kubernetes resources to the deployment like additional ConfigMaps, Secrets, or Services, Jobs, initContainers, lifecycle hooks, etc.</p>
+<h3><a name="example-deployment-of-microservice-runtime-14" class="anchor" href="#example-deployment-of-microservice-runtime-14"></a>Example Deployment of Microservice Runtime</h3>
+<p>Let’s take a look at an example deployment of the Microservices Runtime component. Begin by adding the webMethods Helm repository:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm repo add webmethods https://open-source.softwareag.com/webmethods-helm-charts/charts
+</code></pre>
+<p>To pull images from the Software AG Containers Registry (<a href="http://sagcr.azurecr.io" rel="noopener nofollow ugc">sagcr.azurecr.io</a> → <a href="https://containers.softwareag.com">https://containers.softwareag.com</a>), create an “Image Pull Secret” with your registry credentials. Should you prefer to use your private registry, replace the details accordingly to ensure secure image retrieval.</p>
+<pre data-code-wrap="shell"><code class="lang-shell">kubectl create secret docker-registry regcred --docker-server=sagcr.azurecr.io --docker-username=&lt;your-name&gt; --docker-password=&lt;your-pwd&gt; --docker-email=&lt;your-email&gt;
+</code></pre>
+<p>Before you can install the Microservices Runtime you will need to install a valid license for the Microservices Runtime component:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">kubectl create configmap microservicesruntime-license-key --from-file=licensekey=&lt;your path and filename to Microservices Runtime license file&gt;
+</code></pre>
+<p>Next, install the Microservices Runtime component:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm install my-msr webmethods/microservicesruntime
+</code></pre>
+<p>This command will deploy the Microservices Runtime component in your Kubernetes cluster under the default namespace (you can use a separate namespace by providing <code>-n &lt;namspace&gt;</code> if required). You can verify the deployment by running the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">kubectl get pods
+</code></pre>
+<p>You should see the following output:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">NAME                                 READY   STATUS    RESTARTS   AGE
+my-msr-microservicesruntime-57c7bcb8f4-gv24c   0/1     ContainerCreating   0          3m11s
+</code></pre>
+<p>You can also list the Helm releases in your cluster by running the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm list
+</code></pre>
+<p>which should produce the following output:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">NAME    NAMESPACE       REVISION        UPDATED                                 STATUS          CHART                           APP VERSION
+my-msr  my-msr          1               2023-09-21 15:57:29.79356 +0200 CEST    deployed        microservicesruntime-1.1.0      10.15
+</code></pre>
+<p></p><div class="lightbox-wrapper"><a class="lightbox" href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/c52dde4ff65b000557de92ae4838a6f595c05bed.png" data-download-href="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files2/s8kkJ0kmbeCcLLVbP5mYI9WgAP3.png" title="deployment" rel="noopener nofollow ugc"><img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/c52dde4ff65b000557de92ae4838a6f595c05bed_2_690x473.png" alt="deployment" data-base62-sha1="s8kkJ0kmbeCcLLVbP5mYI9WgAP3" width="690" height="473" srcset="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/c52dde4ff65b000557de92ae4838a6f595c05bed_2_690x473.png, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/c52dde4ff65b000557de92ae4838a6f595c05bed_2_1035x709.png 1.5x, https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files3/c52dde4ff65b000557de92ae4838a6f595c05bed_2_1380x946.png 2x" data-dominant-color="F6F6F8"><div class="meta"><span class="filename">deployment</span><span class="informations">3185×2186 403 KB</span></div></a></div><p></p>
+<p>Congratulations! You have successfully deployed the Microservices Runtime component in your Kubernetes cluster. Now, let’s take a look at the various configuration options available for this component.</p>
+<h3><a name="configuration-options-15" class="anchor" href="#configuration-options-15"></a>Configuration Options</h3>
+<p>The Microservices Runtime Helm chart offers a variety of configuration options to customize your deployment. You can override default settings or specify custom values to tailor your deployment according to your specific requirements. For instance, to modify the number of replicas and the default ingress in your deployment, use the <code>--set</code> flag:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm upgrade my-msr webmethods/microservicesruntime \
+--set replicaCount=3 \
+--set "ingress.hosts[0].host=my-msr.mydomain.com"   \
+--set "ingress.hosts[0].paths[0].path=/"            \
+--set "ingress.hosts[0].paths[0].pathType=Prefix"   \
+--set "ingress.hosts[0].paths[0].port=5555"
+</code></pre>
+<p>With this capability, you can adapt the scale and behavior of your Microservices Runtime deployment to suit your needs effectively as well as deploy automatically ingress rules to access your microservices runtime through the URL <a href="http://my-msq.mydomain.com" rel="noopener nofollow ugc">my-msq.mydomain.com</a>.</p>
+<p>For more complex settings it is recommended to provide your own values.file and use the <code>--values</code> flag to specify the file:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">helm upgrade my-msr webmethods/microservicesruntime --values my-values.yaml
+</code></pre>
+<h3><a name="example-valuesyaml-16" class="anchor" href="#example-valuesyaml-16"></a>Example values.yaml</h3>
+<p>The following example values.yaml file shows how to configure the Microservices Runtime component:</p>
+<pre data-code-wrap="yaml"><code class="lang-yaml"># values.yaml
+image:
+repository: "store/softwareag/webmethods-microservicesruntime"
+tag: "10.15.0.10"
+</code></pre>
+<h3><a name="using-a-custom-container-image-17" class="anchor" href="#using-a-custom-container-image-17"></a>Using a Custom Container Image</h3>
+<p>In reality, you will most likely want to use your own custom images for your Microservice Runtime image, as we have basically just deployed an empty Microservices Runtime with no solutions in it.</p>
+<p>To do this, you will need to build your own images and push them to a container registry. You can then use these images as your base image in the Helm chart. There are two ways to do this:</p>
+<h4><a name="extending-from-the-software-ag-base-image-18" class="anchor" href="#extending-from-the-software-ag-base-image-18"></a>Extending from the Software AG base image</h4>
+<pre data-code-wrap="dockerfile"><code class="lang-dockerfile">FROM store/softwareag/webmethods-microservicesruntime:10.15.0.10
+# copy your solutions to the image
+COPY --chown=1724:1724 ./solutions /opt/softwareag/IntegrationServer/packages
+</code></pre>
+<p>Build and push the image to your container registry:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">docker build -t &lt;image-name&gt;:&lt;image-tag&gt; .
+docker push &lt;image-name&gt;:&lt;image-tag&gt;
+</code></pre>
+<p>Where the image tag uses your private container registry, for example:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">docker build -t myregistry.io/myrepo/my-msr:10.15.0.1
+</code></pre>
+<p>To use the new image simply specify the image name and tag in the values.yaml file:</p>
+<pre data-code-wrap="yaml"><code class="lang-yaml">
+image:
+repository: "myregistry.io/myrepo/my-msr"
+tag: "10.15.0.1"
+</code></pre>
+<h4><a name="building-a-custom-image-via-the-sag-installer-19" class="anchor" href="#building-a-custom-image-via-the-sag-installer-19"></a>Building a custom image via the SAG Installer</h4>
+<p>To build a custom image via the SAG Installer, you will need to download the Software AG Installer for Linux and execute the following command:</p>
+<pre data-code-wrap="shell"><code class="lang-shell">./SoftwareAGInstaller202103.001_Linux_x86_64.bin create image -i &lt;image-name&gt; -l &lt;license-key&gt;
+</code></pre>
+<p>This will create a custom image with the name  and the license key  in your local Docker registry.</p>
+<p>Once you have tagged the image and pushed it to your container registry, you can use it as your base image in the Dockerfile:</p>
+<pre data-code-wrap="dockerfile"><code class="lang-dockerfile">FROM &lt;image-name&gt;:&lt;image-tag&gt;
+# copy your solutions to the image
+COPY --chown=1724:1724 ./solutions /opt/softwareag/IntegrationServer/packages
+</code></pre>
+<p>In upcoming releases, the webMethods Package Manager (wpm) will streamline containerization by eliminating the need to create base images manually. Instead, users will be able to leverage the official base images directly from the <a href="http://containers.softwareag.com">containers.softwareag.com</a> registry. The process will be simplified to adding necessary Adapters and Solutions atop the base image within a Dockerfile, facilitating a more efficient and straightforward integration.</p>
+<h3><a name="more-examples-20" class="anchor" href="#more-examples-20"></a>More Examples</h3>
+<p>Please check the <a href="https://github.com/SoftwareAG/webmethods-helm-charts/blob/main/microservicesruntime/helm/README.md" rel="noopener nofollow ugc">Microservices Runtime Helm Chart Readme</a> for a complete list of configuration options.</p>
+<p>Additional examples for configuring the Microservice Runtime component for specific scenarios such as Process Engine, Client-side Queuing (CSQ), Service Auditing and others can be found in the <a href="https://github.com/SoftwareAG/webmethods-helm-charts/tree/main/microservicesruntime/examples" rel="noopener nofollow ugc">Microservices Runtime Helm Chart Examples</a></p>
+<h2><a name="conclusion-21" class="anchor" href="#conclusion-21"></a>Conclusion</h2>
+<p>Congratulations once again, intrepid sailors of the webMethods seas! Equipped with the latest Helm charts for webMethods components, you can confidently deploy and manage these powerful tools within your Kubernetes environment. But remember, Helm charts are just one part of a larger ecosystem.</p>
+<p>If you need expert guidance or assistance with your journey into modern cloud infrastructures, such as Kubernetes and OpenShift, our Professional Services teams are ready to assist you. With their extensive experience and expertise, they can provide invaluable support in optimizing your infrastructure and ensuring a seamless integration of webMethods components. Please also check our service offerings from here: <a href="https://www.softwareag.com/en_corporate/resources/services/professional-services.html" class="inline-onebox">Digital Transformation: Software AG Professional Services</a></p>
+<p>Set sail with confidence, knowing that expert help is just a reach away. Embrace the power of webMethods in Kubernetes seas with Helm charts as you navigate the ever-changing tides of technology.</p>
+<p>Fair winds and expert guidance on your magnificent voyage!</p>
+<h2><a name="disclaimer-22" class="anchor" href="#disclaimer-22"></a>Disclaimer</h2>
+<p>Note, the Software AG Github Helm Charts provided are samples from field experiences from the Software AG Professional Services team, without any warranty or official support. Feel free to fork and adopt the github helm repository to your needs or use them as library charts directly as described in this article. We are happy to take pull requests and improvements from the community.</p>
+<h2><a name="references-23" class="anchor" href="#references-23"></a>References</h2>
+<ul>
+<li>webMethods Github Helm Chart Repository Sources: <a href="https://github.com/SoftwareAG/webmethods-helm-charts" class="inline-onebox" rel="noopener nofollow ugc">GitHub - SoftwareAG/webmethods-helm-charts: This repository contains a collection of Helm charts for various webMethods components.</a></li>
+<li>webMethods Helm Chart Repository: <a href="https://open-source.softwareag.com/webmethods-helm-charts/charts">https://open-source.softwareag.com/webmethods-helm-charts/charts</a></li>
+<li>Helm Homepage: <a href="https://helm.sh" rel="noopener nofollow ugc">https://helm.sh</a></li>
+<li>Building Images with the SAG Installer: <a href="https://documentation.softwareag.com/a_installer_and_update_manager/wir10-15/webhelp/wir-webhelp/#page/wir-webhelp%2Fto-console_mode_27.html%23" class="inline-onebox">Reverb</a></li>
+<li>webMethods Package Manager: <a href="https://packages.softwareag.com/">https://packages.softwareag.com/</a></li>
+<li>Software AG Professional Services: <a href="https://www.softwareag.com/en_corporate/resources/services/professional-services.html" class="inline-onebox">Digital Transformation: Software AG Professional Services</a></li>
+</ul><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a>
+</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="ContentUserControl">
+<div class="row">
+<div class="col-md-12">
+</div>
+</div>
+</div><div class="ContentUserControl">
+<div class='row '>
+<div class="col-md-12">
+<div class="Content">
+<a id="MainCopy_ctl34_URL" target="_blank"></a>
+</div>
+</div>
+</div>
+</div><div class="ContentUserControl">
+</div><div class="ContentUserControl">
+</div><div class="ContentUserControl">
+</div><div class="ContentUserControl">
+</div><div class="ContentItemMVC HLLibraryEntryKeywords"><div class="MVCContent">
+</div></div><div class="ContentUserControl alt-h2 comments">
+<div class='row '>
+<div class="col-md-12">
+<div id="ItemCommentPanel">
+<div class=''>
+<h2 id="MainCopy_ctl45_ItemCommentList_ControlTitleH2">
+Comments
+<div class="pull-right">
+</div>
+</h2>
+<div id="MainCopy_ctl45_ItemCommentList_dvCommentList" class="panel panel-default">
+<div class="panel-body">
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_0" biobubblekey="f1f3afb4-42f1-48d7-a1f7-019e6d3bf693" href="https://community.ibm.com/community/user/profile?UserKey=f1f3afb4-42f1-48d7-a1f7-019e6d3bf693">Pankhuri Agarwal</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+05/27/26 05:19 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_0_pnlProfileImage_0" biobubblekey="f1f3afb4-42f1-48d7-a1f7-019e6d3bf693">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_0_ProfileImageLink_0" href="https://community.ibm.com/community/user/profile?UserKey=f1f3afb4-42f1-48d7-a1f7-019e6d3bf693"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_0_ProfileImage_0" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/PA-Blue.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p><span>Author of this page - (</span><a href="https://github.com/SoftwareAG/webmethods-helm-charts" target="_blank">GitHub - SoftwareAG/webmethods-helm-charts:</a>) Link in the first para redirects to an archived site, from where coming back to this page shows "Page does not exist" causing a lot of confusion. Link can be updated here.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_1" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/23/24 11:33 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_1_pnlProfileImage_1" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_1_ProfileImageLink_1" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_1_ProfileImage_1" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Blue.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Dear <a href="/u/engin_arlak">@engin_arlak</a> I would ask you to please report issues or questions regarding the helm charts directly on Github - I have answered both of your questions directly there.</p><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_2" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/23/24 01:46 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_2_pnlProfileImage_2" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_2_ProfileImageLink_2" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_2_ProfileImage_2" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Purple.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>The command below doesn’t create the config map properly. UM server expects a license file as <code>licence.xml</code> but the command creates the config map as <code>licencekey</code>. This is misleading, I checked the license path and have seen that the license file exists there, checked the file using cat command, nothing was wrong with it. I didn’t realize it had a wrong name and created a support ticket. After editing the config map to <code>licence.xml</code> the issue is resolved.</p>
+<pre><code class="lang-auto">kubectl create configmap universalmessaging-licence-key --from-file=licence.xml=&lt;filepath&gt;
+</code></pre>
+<p>I also couldn’t add the defaults in the link below to values.yaml. It returns the error below</p>
+<pre><code class="lang-auto">Error: INSTALLATION FAILED: failed to parse webmethods-base-configuration-repo/dish-values/is-default-values.yaml: error unmarshaling JSON: while decoding JSON: json: cannot unmarshal string into Go value of type map[string]interface {}
+</code></pre>
+<p>Is there a sample yaml file that has everything that I can refer to?</p><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_3" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/14/24 12:45 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_3_pnlProfileImage_3" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_3_ProfileImageLink_3" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_3_ProfileImage_3" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Purple.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>I didn’t check examples throughly, I will check them.</p>
+<p>Adding the parameter <code>--set microservicesruntime.licenseKeyProvided=false</code> to helm install command seems like solved the immediate shutdown problem. I was passing license as config map but now that I added this parameter I don’t think it will get the license file from config map, right? I am a little bit confused though. Does this command just disable microservices runtime features or it just doesn’t pass the license file altogether? It is not complaining about license in past hour. What does <code>--set microservicesruntime.licenseKeyProvided=false</code> parameter do exactly?</p>
+<p>I already created a base config repo in our of repository and mirrored the main branch from softwareAG github repo and doing all of the configuration in the values.yaml file. The question here was, if I could still use values.yaml file for Integration server eventhough we don’t have microservices license. I don’t want to push towards the wrong direction. I want to keep all our configuration files in one place and automate building the environment process completely.</p><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_4" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/14/24 12:09 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_4_pnlProfileImage_4" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_4_ProfileImageLink_4" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_4_ProfileImage_4" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Purple.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Please check the documentation here: <a href="https://github.com/SoftwareAG/webmethods-helm-charts/tree/main/microservicesruntime/helm">webmethods-helm-charts/microservicesruntime/helm at main · SoftwareAG/webmethods-helm-charts · GitHub</a>. For license file you can chose either via --set-file parameter or providing a config map that has the license file in it. Your values files should in any case be separated for your solutions in a different repository. The license file is usually shared among multiple instances of the MSR / IS - so you might want to put this in some central repository and have the license file deployed as a config map before your IS / MSR solution is deployed.</p>
+<p>Again please check also the examples folder on the Github repo - you will hopefully find more answers to your questions.</p><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_5" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/14/24 11:28 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_5_pnlProfileImage_5" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_5_ProfileImageLink_5" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_5_ProfileImage_5" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Purple.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>This seems like fixed the immediate shut down problem.<br>
+What is the proper way of providing the license file and the configuration set to IS container then? Should I create a seperate repo for config files and set the CI/CD pipeline to update those files? Is there any way I can use values.yaml files?</p><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_6" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/14/24 03:19 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_6_pnlProfileImage_6" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_6_ProfileImageLink_6" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_6_ProfileImage_6" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Green.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>HI <a href="/u/engin_arlak">@engin_arlak</a> there are 3 different flavours for Integration Server:</p>
+<ol>
+<li>a pure Integration Server (no MSR functionality)</li>
+<li>a MSR</li>
+<li>an Integration Server with MSR functionality</li>
+</ol>
+<p>The 3rd option is what you will need if you really want a full-blown Integration Server instead of an MSR - the Microservice functionality is purely enabled by a flag in the license file. I haven’t tried this yet but you might want to skip providing your own non-Microservice License with the IS by using:</p>
+<pre><code class="lang-auto">--set microservicesruntime.licenseKeyProvided=false
+</code></pre>
+<p>Hope this helps…</p><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_7" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/13/24 04:08 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_7_pnlProfileImage_7" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_7_ProfileImageLink_7" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_7_ProfileImage_7" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Green.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Isn’t Integration Server container hosted on <a href="http://container.softwareag.com">container.softwareag.com</a> pure Integration Server? I think I am misunderstood. I am using Integration Server container, which is prepared and shipped by softwareAG, using the helm chart above. I have pushed the IntegrationServer license as recommended in the read me file and I verified that license file is reachable within the container. So far I am using the helm charts only to deploy the integration server container automatically but its shutting down claiming I don’t have MSR license, which is true but irrelevant. I attached the related logs below.</p>
+<pre><code class="lang-auto">jvm 1    | !ENTRY com.softwareag.platform.hook.mirrors 1 0 2024-02-13 21:00:42.763
+jvm 1    | !MESSAGE Overriding ClassLoader of com.softwareag.osgi.is.proxy_10.15.0.0008-0674 with tracker (service.pid=com.softwareag.osgi.is.classloader)
+jvm 1    | ESAPI: WARNING: System property [org.owasp.esapi.opsteam] is not set
+jvm 1    | ESAPI: WARNING: System property [org.owasp.esapi.devteam] is not set
+jvm 1    | ESAPI: Attempting to load ESAPI.properties via file I/O.
+jvm 1    | ESAPI: Attempting to load ESAPI.properties as resource file via file I/O.
+jvm 1    | ESAPI: Not found in 'org.owasp.esapi.resources' directory or file not readable: /opt/softwareag/IntegrationServer/instances/default/ESAPI.properties
+jvm 1    | ESAPI: Not found in SystemResource Directory/resourceDirectory: .esapi/ESAPI.properties
+jvm 1    | ESAPI: Not found in 'user.home' (/opt/softwareag) directory: /opt/softwareag/esapi/ESAPI.properties
+jvm 1    | ESAPI: Loading ESAPI.properties via file I/O failed. Exception was: java.io.FileNotFoundException
+jvm 1    | ESAPI: Attempting to load ESAPI.properties via the classpath.
+jvm 1    | ESAPI: SUCCESSFULLY LOADED ESAPI.properties via the CLASSPATH from '/ (root)' using current thread context class loader!
+jvm 1    | ESAPI: SecurityConfiguration for Validator.ConfigurationFile.MultiValued not found in ESAPI.properties. Using default: false
+jvm 1    | ESAPI: Attempting to load validation.properties via file I/O.
+jvm 1    | ESAPI: Attempting to load validation.properties as resource file via file I/O.
+jvm 1    | ESAPI: Not found in 'org.owasp.esapi.resources' directory or file not readable: /opt/softwareag/IntegrationServer/instances/default/validation.properties
+jvm 1    | ESAPI: Not found in SystemResource Directory/resourceDirectory: .esapi/validation.properties
+jvm 1    | ESAPI: Not found in 'user.home' (/opt/softwareag) directory: /opt/softwareag/esapi/validation.properties
+jvm 1    | ESAPI: Loading validation.properties via file I/O failed.
+jvm 1    | ESAPI: Attempting to load validation.properties via the classpath.
+jvm 1    | ESAPI: SUCCESSFULLY LOADED validation.properties via the CLASSPATH from '/ (root)' using current thread context class loader!
+jvm 1    | [ProxyLogManager] readConfiguration(java.io.BufferedInputStream@117b9641) -&gt; com.webmethods.sc.logging.jul.HandlerLogManager@1b94faf2
+jvm 1    | INFO: Getting audit  config from it's default location.
+jvm 1    | WARNING: Audit configuration neither exists, nor could be found on the classpath. Auditing will not work.
+jvm 1    | INFO: Using dummy audit implementation.
+jvm 1    | 2024-02-13 21:00:48 GMT [ISS.0028.0107I] Successfully copied source license file /opt/softwareag/IntegrationServer/licenseKey.xml to destination /opt/softwareag/IntegrationServer/instances/default/config/licenseKey.xml.
+jvm 1    | 2024-02-13 21:00:49 GMT [ISS.0028.9999I] Validating License file for Microservices
+jvm 1    | 2024-02-13 21:00:49 GMT [ISS.0028.0103I] License file /opt/softwareag/IntegrationServer/instances/default/config/licenseKey.xml is not enabled for the Microservices functionality.
+jvm 1    | 2024-02-13 21:00:49 GMT [ISS.0028.9999C] The license provided is invalid or cannot be read. Remove application.properties file or provide a valid MSR license.
+jvm 1    | 2024-02-13 21:00:49 GMT [ISS.0028.9999C] com.softwareag.is.dynamicvariables.DynamicVariablesCriticalException: The license provided is invalid or cannot be read. Remove application.properties file or provide a valid MSR license.
+jvm 1    | 	at com.softwareag.is.dynamicvariables.DynamicVariablesManager.processDynamicVariables(DynamicVariablesManager.java:351)
+jvm 1    | 	at com.wm.app.b2b.server.Server.run(Server.java:469)
+jvm 1    |
+jvm 1    | [ProxyLogManager] reset() -&gt; com.webmethods.sc.logging.jul.HandlerLogManager@1b94faf2
+jvm 1    | [Tue Feb 13 21:00:50 GMT 2024] [INFO] Bootstrap: Stopping...
+jvm 1    | [ProxyLogManager] setDelegate: com.webmethods.sc.logging.jul.HandlerLogManager@1b94faf2 -&gt; com.softwareag.platform.jul.proxy.DefaultLogManager@22a637e7
+jvm 1    | [Tue Feb 13 21:00:51 GMT 2024] [INFO] Bootstrap: Stopped
+wrapper  | &lt;-- Wrapper Stopped
+Integration Server trapped shutdown signal.
+</code></pre><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_8" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/13/24 12:13 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_8_pnlProfileImage_8" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_8_ProfileImageLink_8" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_8_ProfileImage_8" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Green.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>HI <a href="/u/engin_arlak">@engin_arlak</a>. The helm charts expect at least a valid license, and the K8S deployment will also leverage readiness and liveness probes defined in the Helm Charts, which are not exposed in standard Integration Server AFAIK. You might want to check your deployments / pods events in order to find out why the container is shut down. Liveness and Readiness probes could be configured through custom values files if required. As Stephane mentioned already, I would not recommend using pure Integration Server without Microservices License - even if there might be a way to get this technically running - externalizing all configuration properties is essential for container environments and this is not available without the Microservices License add-on.</p><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_9" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/13/24 11:23 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_9_pnlProfileImage_9" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_9_ProfileImageLink_9" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_9_ProfileImage_9" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Pink.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>I would use MSR if I could. We don’t have a license for it. I have just replaced the MSR container repo with IS container repo. It downloads the container and starts it up without any error, but the container is shutting down claiming I don’t have a license for MSR, which is correct but irrelevant. It looks like the IS container that I download from <a href="http://containers.softwareag.com">containers.softwareag.com</a> also uses MSR components. It doesn’t want me to inject properties file claiming its part of MSR product. Its still weird though, if I run the container in my local it works, if I use helm charts to deploy it, it shuts down.</p><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_10" biobubblekey="288bb0e8-21ff-47a3-9ce5-019102ca79b3" href="https://community.ibm.com/community/user/people/stephane-tailland">Stephane Tailland</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/13/24 05:42 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_10_pnlProfileImage_10" biobubblekey="288bb0e8-21ff-47a3-9ce5-019102ca79b3">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_10_ProfileImageLink_10" href="https://community.ibm.com/community/user/people/stephane-tailland"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_10_ProfileImage_10" src="https://d132x6oi8ychic.cloudfront.net/higherlogic/directory/imagedisplay/1a9326e9-c8f5-4ab9-8497-f57ae0f2130e/04f98c9e-dea4-445a-9af9-01914c44a362/50/50/638591438523870000" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>For deployments in CaaS environments it’s better to use the MSR, which has a smaller size, requires far less resources to run, and has key capabilities to deal with containerization: properties based configuration, health endpoint, exposition of prometheus metrics, to name a few.<br>
+So the MSR is not a subset of the IS, it’s a superset of the IS.<br>
+The big difference is, the MSR comes with virtually no package by default, whereas the IS comes with many packages, most of which you never use.</p>
+<p>If you’re using the MSR then the ABE and deployer are not longer needed. You create images that contains the integration runtime and your packages, and the CaaS creates pods using these images.<br>
+To configure your integration runtime container and plug it to its environment (for instance to its database), you then inject properties files and environment variables into the container when it’s created. That’s the approach these Helm charts follow.</p><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_11" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+02/05/24 01:28 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_11_pnlProfileImage_11" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_11_ProfileImageLink_11" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_11_ProfileImage_11" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Blue.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>This is an excellent resource, it will definitely make my life easier for the upgrade. Though I have some questions.</p>
+<p>Can we change the repository url of MSR to IS and use integration server instead of MSR?<br>
+If not what else do we need to change?</p>
+<p>Is there a recommended/predefined way to deploy packages from a git repo?</p>
+<p>Thanks in advance!</p><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_12" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+11/09/23 09:24 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_12_pnlProfileImage_12" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_12_ProfileImageLink_12" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_12_ProfileImage_12" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Blue.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Wow, As a beginner this such a great resource to come across. Thank You. <img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/sparkles.png" title=":sparkles:" alt=":sparkles:" width="20" height="20"></p><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_13" biobubblekey="ed410c62-0a52-41df-b33e-0190eac527ba" href="https://community.ibm.com/community/user/people/john-carter">John Carter</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+11/09/23 07:44 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_13_pnlProfileImage_13" biobubblekey="ed410c62-0a52-41df-b33e-0190eac527ba">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_13_ProfileImageLink_13" href="https://community.ibm.com/community/user/people/john-carter"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_13_ProfileImage_13" src="https://d132x6oi8ychic.cloudfront.net/higherlogic/directory/imagedisplay/1a9326e9-c8f5-4ab9-8497-f57ae0f2130e/1ce54a2d-cf33-4226-8662-0190ea5ff8d0/50/50/638575014765600000" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Brilliant, I will be stealing from this for my upcoming article on how to deploy an edge runtime into kubernetes.<br>
+<img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/pirate_flag.png" title=":pirate_flag:" alt=":pirate_flag:" width="20" height="20"></p><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_14" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+11/09/23 05:22 AM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_14_pnlProfileImage_14" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_14_ProfileImageLink_14" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_14_ProfileImage_14" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Orange.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>Thank you <a href="/u/marc_friedhoff1">@Marc_Friedhoff1</a> for this fantastic writeup <img src="https://higherlogicdownload.s3.amazonaws.com/IMWUC/webMethods/Files/clap.png" title=":clap:" alt=":clap:" width="20" height="20"></p><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a>
+</div>
+</div>
+</div>
+</div>
+<div class="comments-block">
+<div class="row">
+<div class="col-md-12">
+<p>
+<div class="ByLine">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_UserName_15" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183" href="https://community.ibm.com/community/user/people/webmethods-community-member">webMethods Community Member</a>
+</div>
+<div class="pull-right">
+<div class="timeAgoFormat text-muted">
+11/07/23 07:57 PM
+</div>
+</div>
+</p>
+</div>
+</div>
+<div class="row">
+<div class="col-md-1 col-sm-1">
+<div class='CommentUserProfile'>
+<div class="form-group">
+<div class="col-md-12">
+<div id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_15_pnlProfileImage_15" biobubblekey="4dcbfbff-cd23-4d0d-883a-019321e97183">
+<a id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_15_ProfileImageLink_15" href="https://community.ibm.com/community/user/people/webmethods-community-member"><img id="MainCopy_ctl45_ItemCommentList_CommentsList_OwnerProfileInfo_15_ProfileImage_15" src="https://d2x5ku95bkycr3.cloudfront.net/App_Themes/Common/images/profile/WC-Orange.svg" alt="" align="middle" style="height:50px;width:50px;" /></a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="col-md-11 col-sm-11">
+<div class="panel panel-default panel-body">
+<p>This is really good stuff. Everyone was looking forward to something like this.</p><br><a data-tag-text="webMethods" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23webMethods&amp;executesearch=true" data-tag-key="8943af12-e70e-405d-bebf-e37e6c8d92f1" title="This tag added by an administrator.">#webMethods</a><br><a data-tag-text="Universal-Messaging-Broker" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Universal-Messaging-Broker&amp;executesearch=true" data-tag-key="30579b37-fe56-46e9-8064-32e1f3aec3c8" title="This tag added by an administrator.">#Universal-Messaging-Broker</a><br><a data-tag-text="API-Gateway" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Gateway&amp;executesearch=true" data-tag-key="b3640e84-9e7a-47be-bbe0-6820dae25635" title="This tag added by an administrator.">#API-Gateway</a><br><a data-tag-text="Developer-Portal" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Developer-Portal&amp;executesearch=true" data-tag-key="5a252900-cee9-49c6-a1cd-8a541735d54f" title="This tag added by an administrator.">#Developer-Portal</a><br><a data-tag-text="Integration-Server-and-ESB" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23Integration-Server-and-ESB&amp;executesearch=true" data-tag-key="33269bb4-2b33-4afd-8f18-441c119d973c" title="This tag added by an administrator.">#Integration-Server-and-ESB</a><br><a data-tag-text="tutorial" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23tutorial&amp;executesearch=true" data-tag-key="55bec6fd-e300-4619-9b1e-0187fe262337" title="This tag added by an administrator.">#tutorial</a><br><a data-tag-text="API-Management" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23API-Management&amp;executesearch=true" data-tag-key="f615c735-5bef-4f90-8545-2377c9761156" title="This tag added by an administrator.">#API-Management</a><br><a data-tag-text="BPM" data-sign="#" class="user-content-hashtag" href="https://community.ibm.com/community/user/search?s=%23BPM&amp;executesearch=true" data-tag-key="78d8ab48-0b2f-4821-ad59-c8753555d023" title="This tag added by an administrator.">#BPM</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="ContentUserControl">
+</div></div><div class="col-md-3 section5"><div class="ContentUserControl HLLibraryEntryActions">
+</div><div class="ContentUserControl white-tile margin-bottom-16 statistics">
+<div class=''>
+Statistics
+<div class="Content">
+<div id="MainCopy_ctl52_ItemStatistics_UpdatePanel1">
+<div class="row">
+<div class="col-md-12">
+<div id="MainCopy_ctl52_ItemStatistics_Favorites">
+0
+Favorited
+</div>
+<div id="MainCopy_ctl52_ItemStatistics_Views">
+124
+Views
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-md-12">
+<div id="MainCopy_ctl52_UpdatePanel1">
+<div id="MainCopy_ctl52_Files">
+0
+Files
+</div>
+<div id="MainCopy_ctl52_Shares">
+0
+Shares
+</div>
+<div id="MainCopy_ctl52_Downloads">
+0
+Downloads
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="ContentUserControl HLDocumentEntryFileList white-tile">
+</div></div></div></d
+</body></html>

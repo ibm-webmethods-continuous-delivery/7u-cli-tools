@@ -470,15 +470,24 @@ ibmdocs community search <query> [flags]
 
 Performs a full-text search across IBM Community content (discussions, questions, blogs, library entries, and topic groups).
 
+IBM matches loosely (any word, or a related meaning), so a query such as `ActiveTransfer docker` also returns unrelated posts. IBM offers no server-side filters either. `--type`, `--require` and `--group` therefore filter the fetched pages on the client side, and `--pages` walks several result pages in one call.
+
 **Flags:**
 
 | Flag | Default | Description |
 |---|---|---|
-| `--type`, `-t` | `all` | Keep only one content type of the returned page: `all`, `discussion`, `question`, `blog`, `library` (IBM offers no server-side type filter, so this filters the 10 hits of the requested page) |
-| `--page`, `-p` | `1` | Page number (10 hits per page, before `--type` filtering) |
+| `--type`, `-t` | `all` | Keep only one content type of the fetched pages: `all`, `discussion`, `question`, `blog`, `library` |
+| `--require` | none | Keep only hits whose title or snippet contains the text, case-insensitive. Repeatable: all given texts must match |
+| `--group` | none | Keep only hits of groups whose name contains the text, case-insensitive (e.g. `integration`) |
+| `--page`, `-p` | `1` | First page number (10 hits per page, before filtering) |
+| `--pages` | `1` | Number of pages to walk from `--page` (1-10). Stops early after the last page. Results are merged |
 | `--sort` | `relevance` | Sort order: `relevance`, `date` (most recent first) |
-| `--json` | false | Output structured JSON object (query, total, page, results) |
+| `--json` | false | Output structured JSON object (query, total, page, pages, results) |
 | `--url-only` | false | Print only matching community URLs |
+
+**Result handling:**
+- **De-duplication:** hits with the same URL (fragment removed) are reported once, the first occurrence wins. IBM reports a thread once per matching reply, so the same question could otherwise fill most of a page.
+- **Absolute dates:** every hit keeps IBM's text in `added` (e.g. `16 days ago` or `08/12/25`) and gets `addedDate` (`yyyy-mm-dd`). When IBM shows a relative text, `addedDate` is calculated from the current date and `addedApprox` is `true`. The text output prefixes such dates with `~` and keeps the relative text in brackets. Texts in an unknown format get no `addedDate`.
 
 #### 5.12.2 `community get` — Fetch discussion or Q&A thread with all replies
 
@@ -526,6 +535,32 @@ Lists recent discussions, questions, and blogs published inside a specific topic
 |---|---|---|
 | `--limit`, `-n` | `15` | Maximum number of recent threads, and of recent blogs, to list (1-100) |
 | `--json` | false | Output structured JSON |
+
+#### 5.12.5 `community library` — Fetch a library entry and its attachments
+
+```
+ibmdocs community library <slug-or-url> [flags]
+```
+
+Fetches a library entry, i.e. a document of a group's Library tab (`https://community.ibm.com/community/user/viewdocument/<slug>`, as listed by `community search --type library`). The argument is the slug or the full URL; a query string such as `?CommunityKey=...&tab=librarydocuments` is ignored. The title, group, author, date, hashtags and description are written as Markdown to `<data>/kb/community/library/<slug>.md`, followed by an `## Attachments` list with name, size, version count, upload date and download link. Preview images of the description are omitted.
+
+Library entries range from full articles (the text is the document) to short descriptions of an attached file (PDF, slides, archive). The tool does not convert attachments to text.
+
+**Flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--download` | false | Also save the attachments to `<data>/kb/community/files/<slug>/<file>`. A file that already exists is kept (use `--refresh` to replace it) |
+| `--stdout` | false | Print extracted Markdown to stdout instead of only writing to `<data>/kb/community/library/` |
+| `--json` | false | Output structured JSON (metadata, tags, body, attachments with the local path when downloaded) |
+| `--refresh` | false | Force re-fetching the page even if cached within TTL, and re-downloading attachments |
+
+**Rules:**
+- **File names:** an attachment name is reduced to one safe path element (path separators, `:` and control characters become `_`, leading dots are removed, at most 120 characters). A name that is empty after that aborts the command.
+- **Download URLs:** only links to `/HigherLogic/System/DownloadDocumentFile.ashx` of the configured community site are downloaded.
+- **Failures:** the first failed download aborts the command with an error, so that a partial set is never presented as complete. The Markdown file is then not written.
+- **Listing without download:** attachments that were downloaded earlier are shown with their local path (`downloaded:`), others are only listed.
+- **Wrong command:** `community get` and `community blog` answer a library URL with a message that names `community library`, and the reverse.
 
 ---
 
@@ -700,11 +735,13 @@ https://community.ibm.com
 | **Discussion Thread** | `/community/user/discussion/{slug}` | `GET` | `text/html` (SSR) | Complete discussion thread with original post, code snippets, and all replies |
 | **Q&A Question** | `/community/user/question/{slug}` | `GET` | `text/html` (SSR) | Question thread with marked answers and practitioner responses |
 | **Blog Post** | `/community/user/blogs/{author}/{year}/{month}/{day}/{slug}` | `GET` | `text/html` (SSR) | Technical blog article with author metadata and formatted markdown-ready body |
+| **Library entry** | `/community/user/viewdocument/{slug}` | `GET` | `text/html` (SSR) | Library document: title in `#..._EntryTitlePanel h2`, date in `.timeAgoFormat`, author in `..._ProfileImage_NameLink`, description in the `col-md-12` of `..._DetailPanel`, attachments in `.file-container`. The `<title>` is only the group name. The `CommunityKey` query parameter is optional and not needed |
+| **Library attachment** | `/HigherLogic/System/DownloadDocumentFile.ashx?DocumentFileKey={uuid}&forceDialog=0` | `GET` | file | Attachment download, no login. Answers the file itself (e.g. `application/pdf`) |
 | **Topic Group Home** | `/community/user/groups/{slug}` | `GET` | `text/html` (SSR) | Carries the community key in `#DefaultMasterHdnCommunityKey`; an unknown slug yields an all-zero key |
 | **Group thread list** | `/community/user/groups/community-home/digestviewer?communitykey={uuid}&ResultsPerPage={10\|25\|50\|100}` | `GET` | `text/html` (partial) | Recent discussions and questions of a group |
 | **Group blog list** | `/community/user/groups/community-home/recent-community-blogs?communitykey={uuid}` | `GET` | `text/html` (partial) | Recent blogs of a group |
 
-Requesting a thread or blog with the wrong kind or an unknown slug returns HTTP 200 with an error or empty page, so a missing page is detected by parsing (not by status code) and is never cached. The Higher Logic OCAPI feed endpoint (`/higherlogic/ocapi/oc/feed/feed/getdata`) is not used.
+Requesting a thread, blog or library entry with the wrong kind or an unknown slug returns HTTP 200 with an error or empty page, so a missing page is detected by parsing (not by status code) and is never cached. The Higher Logic OCAPI feed endpoint (`/higherlogic/ocapi/oc/feed/feed/getdata`) is not used.
 
 **Authentication & Anti-Bot Policy:**
 - All public discussion threads, questions, blogs, and search results are **unauthenticated**.
@@ -1060,7 +1097,9 @@ When an agent encounters runtime errors, undocumented configuration edge-cases, 
 1. **Search Community Discussions:** Use `ibmdocs community search "<error-message-or-keyword>"` to find related discussion threads, solved questions, and practitioner workarounds.
 2. **Fetch Thread Solutions:** Use `ibmdocs community get <slug-or-url>` to read the full dialogue between users and IBM subject matter experts / IBM Champions, including verified solutions, configuration diagnostics, and troubleshooting commands.
 3. **Fetch Technical Deep-Dives:** Use `ibmdocs community blog <url-or-path>` to extract architectural tutorials and migration recipes authored by product engineering.
-4. **Synthesize & Cite:** Ground answers in community solutions while citing the original author, date, and link (`https://community.ibm.com/community/user/...`).
+4. **Fetch Library Documents:** Use `ibmdocs community library <slug-or-url>` for hits of type `Library Entry` (how-to documents, install guides, slide decks). Add `--download` when the content is in an attached PDF or file, then read the file with the capabilities available to the agent.
+5. **Narrow Broad Searches:** Community search matches loosely. Use `--require <term>` (repeatable), `--group <name>` and `--pages N` to keep only hits that contain the product term.
+6. **Synthesize & Cite:** Ground answers in community solutions while citing the original author, date, and link (`https://community.ibm.com/community/user/...`). Never describe a page as read when only its search snippet was seen.
 
 ---
 

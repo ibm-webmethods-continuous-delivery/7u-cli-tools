@@ -5,6 +5,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 )
 
 func fixture(t *testing.T, name string) string {
@@ -220,5 +221,147 @@ func TestParseGroupHome(t *testing.T) {
 	}
 	if _, _, err := ParseGroupHome("<html></html>", "nope"); !errors.Is(err, ErrNotFound) {
 		t.Errorf("no key: %v", err)
+	}
+}
+
+func TestParseLibraryEntry_Article(t *testing.T) {
+	e, err := ParseLibraryEntry(fixture(t, "library.html"), "https://x/l")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Title != "Helm Charts: Deploying webMethods Components in Kubernetes" || e.Author != "webMethods Community Member" ||
+		e.Posted != "11/07/23 03:03 AM" || e.Group != "IBM Integration" {
+		t.Errorf("header = %q / %q / %q / %q", e.Title, e.Author, e.Posted, e.Group)
+	}
+	if len(e.Attachments) != 0 {
+		t.Errorf("attachments = %+v", e.Attachments)
+	}
+	if len(e.Tags) < 3 || e.Tags[0] != "Integration-Server-and-ESB" {
+		t.Errorf("tags = %v", e.Tags)
+	}
+	for _, want := range []string{
+		"# Helm Charts: Deploying webMethods Components in Kubernetes",
+		"**Type:** library | **Group:** IBM Integration",
+		"**Tags:** Integration-Server-and-ESB",
+		"## Introduction", // body h2 is demoted below the document title
+		"https://github.com/SoftwareAG/webmethods-helm-charts",
+	} {
+		if !strings.Contains(e.Markdown, want) {
+			t.Errorf("markdown lacks %q", want)
+		}
+	}
+	for _, noise := range []string{"lightbox", "pirate", "doPostBack", "<script", "Share on", "Back to Library", "[](#"} {
+		if strings.Contains(e.Markdown, noise) {
+			t.Errorf("markdown contains noise %q", noise)
+		}
+	}
+}
+
+func TestParseLibraryEntry_FileAttachments(t *testing.T) {
+	e, err := ParseLibraryEntry(fixture(t, "library-file.html"), "https://community.ibm.com/community/user/viewdocument/x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Author != "SUNGYUN MOON" || e.Posted != "07/06/26 09:35 PM" || !strings.Contains(e.Body, "V12.1.0") {
+		t.Errorf("entry = %q / %q / %q", e.Author, e.Posted, e.Body)
+	}
+	if len(e.Attachments) != 1 {
+		t.Fatalf("attachments = %+v", e.Attachments)
+	}
+	a := e.Attachments[0]
+	if a.Name != "webMethodsMFT_InstallGuide.pdf" || a.Size != "2.09 MB" || a.Versions != "1 version" || a.Uploaded != "07/06/26" ||
+		a.URL != "https://community.ibm.com/HigherLogic/System/DownloadDocumentFile.ashx?DocumentFileKey=d35de033-075e-c4b1-bfbf-729326e419e3&forceDialog=0" {
+		t.Errorf("attachment = %+v", a)
+	}
+	if !strings.Contains(e.Markdown, "## Attachments\n\n- [webMethodsMFT_InstallGuide.pdf](https://community.ibm.com/HigherLogic/") ||
+		!strings.Contains(e.Markdown, "(2.09 MB, 1 version, 07/06/26)") {
+		t.Errorf("markdown:\n%s", e.Markdown)
+	}
+}
+
+func TestParseLibraryEntry_NotFound(t *testing.T) {
+	if _, err := ParseLibraryEntry("<html><title>- IBM Community</title></html>", "u"); !errors.Is(err, ErrNotFound) {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestSafeFileName(t *testing.T) {
+	for in, want := range map[string]string{
+		"a.pdf":                  "a.pdf",
+		"../../etc/passwd":       "_.._etc_passwd",
+		`..\win\x.zip`:           "_win_x.zip",
+		".hidden":                "hidden",
+		"a:b\x00c.txt":           "a_b_c.txt",
+		" spaced name.pptx ":     "spaced name.pptx",
+		"導入ガイド.pdf":              "導入ガイド.pdf",
+		strings.Repeat("x", 300): strings.Repeat("x", maxFileNameLen),
+	} {
+		if got, ok := SafeFileName(in); !ok || got != want {
+			t.Errorf("SafeFileName(%q) = %q, %v; want %q", in, got, ok, want)
+		}
+	}
+	for _, bad := range []string{"", "   ", "...", ". ."} {
+		if got, ok := SafeFileName(bad); ok {
+			t.Errorf("SafeFileName(%q) = %q, want rejection", bad, got)
+		}
+	}
+}
+
+func TestAddedDate(t *testing.T) {
+	today := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+	for in, want := range map[string]struct {
+		date   string
+		approx bool
+	}{
+		"08/12/25":     {"2025-08-12", false},
+		"16 days ago":  {"2026-11-28", true},
+		"1 day ago":    {"2026-12-13", true},
+		"a day ago":    {"2026-12-13", true},
+		"2 weeks ago":  {"2026-11-30", true},
+		"3 months ago": {"2026-09-14", true},
+		"an hour ago":  {"2026-12-14", true},
+		"yesterday":    {"2026-12-13", true},
+		"today":        {"2026-12-14", true},
+		"13/45/25":     {"", false},
+		"":             {"", false},
+		"sometime":     {"", false},
+	} {
+		if d, a := addedDate(in, today); d != want.date || a != want.approx {
+			t.Errorf("addedDate(%q) = %q, %v; want %q, %v", in, d, a, want.date, want.approx)
+		}
+	}
+}
+
+func TestParseSearch_AbsoluteDates(t *testing.T) {
+	old := now
+	now = func() time.Time { return time.Date(2026, 12, 14, 9, 0, 0, 0, time.UTC) }
+	t.Cleanup(func() { now = old })
+	res, err := ParseSearch(fixture(t, "search.html"), "transferd", 1, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h := res.Results[0]; h.Added != "16 days ago" || h.AddedDate != "2026-11-28" || !h.AddedApprox {
+		t.Errorf("relative hit = %+v", h)
+	}
+	if h := res.Results[7]; h.Added != "08/12/25" || h.AddedDate != "2025-08-12" || h.AddedApprox {
+		t.Errorf("absolute hit = %+v", h)
+	}
+}
+
+// An entry that is only attached files has no description block (found on the
+// live site: a slide deck upload). Parsing must not panic and must keep the files.
+func TestParseLibraryEntry_NoDescription(t *testing.T) {
+	e, err := ParseLibraryEntry(fixture(t, "library-nodescription.html"), "https://community.ibm.com/community/user/viewdocument/x")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Title == "" || e.Author != "Magnus Wettemark" || e.Posted != "02/20/26 02:27 AM" || e.Body != "" {
+		t.Errorf("entry = %q / %q / %q / body %q", e.Title, e.Author, e.Posted, e.Body)
+	}
+	if len(e.Attachments) != 2 || e.Attachments[0].Name != "7. ACE_AI.pdf" {
+		t.Errorf("attachments = %+v", e.Attachments)
+	}
+	if !strings.Contains(e.Markdown, "## Attachments") || strings.Contains(e.Markdown, "\n\n\n") {
+		t.Errorf("markdown:\n%s", e.Markdown)
 	}
 }

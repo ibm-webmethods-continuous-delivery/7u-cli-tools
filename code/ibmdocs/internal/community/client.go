@@ -58,17 +58,50 @@ func (c *Client) get(rawURL, key, referer string, ajax bool) ([]byte, error) {
 	return c.http.Get(rawURL, h, command, key)
 }
 
+const (
+	// MaxSearchPages caps how many result pages one search walks.
+	MaxSearchPages = 10
+
+	searchPageSize = 10 // hits IBM serves per page
+)
+
 // SearchOptions are the parameters of a community search.
 type SearchOptions struct {
-	Query string
-	Page  int
-	Sort  string // "relevance" (default) or "date"
-	Type  string // "all" (default), discussion, question, blog, library
+	Query   string
+	Page    int
+	Pages   int      // pages to walk starting at Page (0 = 1, max MaxSearchPages)
+	Sort    string   // "relevance" (default) or "date"
+	Type    string   // "all" (default), discussion, question, blog, library
+	Require []string // every term must occur in a hit's title or snippet (case-insensitive)
+	Group   string   // keep hits whose group name contains this text (case-insensitive)
+}
+
+// matches reports whether h passes the client-side Require and Group filters.
+func (o SearchOptions) matches(h SearchHit) bool {
+	if o.Group != "" && !strings.Contains(strings.ToLower(h.Group), strings.ToLower(o.Group)) {
+		return false
+	}
+	text := strings.ToLower(h.Title + " " + h.Snippet)
+	for _, term := range o.Require {
+		if !strings.Contains(text, strings.ToLower(term)) {
+			return false
+		}
+	}
+	return true
 }
 
 // Search runs a full-text search. IBM Community serves 10 hits per page and
-// ignores any server-side type filter, so Type is applied to the returned page.
+// ignores any server-side type filter, so Type, Require and Group are applied
+// to the returned pages. Several hits of one thread (its replies) collapse into
+// the first hit that passes the filters.
 func (c *Client) Search(o SearchOptions) (*SearchResult, error) {
+	pages := o.Pages
+	if pages == 0 {
+		pages = 1
+	}
+	if pages < 1 || pages > MaxSearchPages {
+		return nil, fmt.Errorf("invalid --pages %d (want 1-%d)", o.Pages, MaxSearchPages)
+	}
 	st := ""
 	switch o.Sort {
 	case "", "relevance":
@@ -81,19 +114,39 @@ func (c *Client) Search(o SearchOptions) (*SearchResult, error) {
 	if !validType(o.Type) {
 		return nil, fmt.Errorf("invalid --type %q (want all, discussion, question, blog or library)", o.Type)
 	}
-	q := url.Values{}
-	q.Set("executesearch", "True")
-	q.Set("SearchTerm", o.Query)
-	q.Set("p", strconv.Itoa(o.Page))
-	q.Set("st", st)
-	// The search partial answers an empty result list unless the Referer is the
-	// search page itself (the site root, or a missing Referer on some paths, is
-	// not enough).
-	body, err := c.get(c.baseURL+"/higherlogic/ui/mvc/common/facetedsearch/searchpartial?"+q.Encode(), "", userPath+"search", true)
-	if err != nil {
-		return nil, fmt.Errorf("community search: %w", err)
+	out := &SearchResult{Query: o.Query, Page: o.Page, Results: []SearchHit{}}
+	seen := map[string]bool{}
+	for i := 0; i < pages; i++ {
+		page := o.Page + i
+		q := url.Values{}
+		q.Set("executesearch", "True")
+		q.Set("SearchTerm", o.Query)
+		q.Set("p", strconv.Itoa(page))
+		q.Set("st", st)
+		// The search partial answers an empty result list unless the Referer is the
+		// search page itself (the site root, or a missing Referer on some paths, is
+		// not enough).
+		body, err := c.get(c.baseURL+"/higherlogic/ui/mvc/common/facetedsearch/searchpartial?"+q.Encode(), "", userPath+"search", true)
+		if err != nil {
+			return nil, fmt.Errorf("community search: %w", err)
+		}
+		res, err := ParseSearch(string(body), o.Query, page, o.Type)
+		if err != nil {
+			return nil, err
+		}
+		out.Total, out.Pages = res.Total, i+1
+		for _, h := range res.Results {
+			if !o.matches(h) || seen[h.URL] {
+				continue
+			}
+			seen[h.URL] = true
+			out.Results = append(out.Results, h)
+		}
+		if page*searchPageSize >= res.Total {
+			break
+		}
 	}
-	return ParseSearch(string(body), o.Query, o.Page, o.Type)
+	return out, nil
 }
 
 func validType(t string) bool {
@@ -111,6 +164,31 @@ func (c *Client) ThreadURL(kind, slug string) string {
 
 // BlogURL returns the browser URL of a blog path (author/yyyy/mm/dd/slug).
 func (c *Client) BlogURL(path string) string { return c.baseURL + userPath + "blogs/" + path }
+
+// LibraryURL returns the browser URL of a library entry.
+func (c *Client) LibraryURL(slug string) string { return c.baseURL + userPath + libraryPath + slug }
+
+// LibraryRaw fetches the raw HTML of a library entry page.
+func (c *Client) LibraryRaw(slug string) ([]byte, error) {
+	b, err := c.get(c.LibraryURL(slug), slug, "/", false)
+	if err != nil {
+		return nil, fmt.Errorf("community library %s: %w", slug, err)
+	}
+	return b, nil
+}
+
+// DownloadFile fetches a library attachment. Only download links of the
+// configured community site are accepted.
+func (c *Client) DownloadFile(fileURL string) ([]byte, error) {
+	if !strings.HasPrefix(fileURL, c.baseURL+downloadPath+"?") {
+		return nil, fmt.Errorf("not an IBM Community attachment URL: %q", fileURL)
+	}
+	b, err := c.http.Get(fileURL, map[string]string{"Accept": "*/*", "Referer": c.baseURL + "/"}, command, "download")
+	if err != nil {
+		return nil, fmt.Errorf("community download: %w", err)
+	}
+	return b, nil
+}
 
 // ThreadRaw fetches the raw HTML of a discussion or question page.
 func (c *Client) ThreadRaw(kind, slug string) ([]byte, error) {
@@ -175,7 +253,7 @@ func (c *Client) ResolveThread(target string) (slug string, kinds []string, err 
 	if isURL {
 		kind, s, ok := strings.Cut(rest, "/")
 		if !ok || (kind != KindQuestion && kind != KindDiscussion) {
-			return "", nil, fmt.Errorf("not an IBM Community discussion or question URL: %q", target)
+			return "", nil, fmt.Errorf("not an IBM Community discussion or question URL: %q%s", target, otherKindHint(rest))
 		}
 		rest = s
 		if kind == KindQuestion {
@@ -199,7 +277,7 @@ func (c *Client) ResolveBlog(target string) (string, error) {
 	if isURL {
 		var ok bool
 		if rest, ok = strings.CutPrefix(rest, "blogs/"); !ok {
-			return "", fmt.Errorf("not an IBM Community blog URL: %q", target)
+			return "", fmt.Errorf("not an IBM Community blog URL: %q%s", target, otherKindHint(rest))
 		}
 	}
 	rest = strings.TrimPrefix(rest, "blogs/")
@@ -209,6 +287,44 @@ func (c *Client) ResolveBlog(target string) (string, error) {
 	}
 	return rest, nil
 }
+
+// ResolveLibrary accepts a library entry slug or an IBM Community
+// viewdocument URL (query and fragment, such as CommunityKey, are ignored) and
+// returns the validated slug.
+func (c *Client) ResolveLibrary(target string) (string, error) {
+	rest, isURL, err := c.afterUserPath(target)
+	if err != nil {
+		return "", err
+	}
+	if isURL {
+		var ok bool
+		if rest, ok = strings.CutPrefix(rest, libraryPath); !ok {
+			return "", fmt.Errorf("not an IBM Community library entry URL: %q%s", target, otherKindHint(rest))
+		}
+	}
+	rest = strings.TrimPrefix(rest, libraryPath)
+	if rest == "" || !validSegments(rest, 1) {
+		return "", fmt.Errorf("invalid library entry %q (use the viewdocument URL or its slug; find it with `community search --type library`)", target)
+	}
+	return rest, nil
+}
+
+// otherKindHint names the command that handles the URL path below
+// /community/user/ given in rest, or "" when none does.
+func otherKindHint(rest string) string {
+	switch kindOf(userPath + rest) {
+	case KindQuestion, KindDiscussion:
+		return " (this is a discussion or question: use `community get`)"
+	case "blog":
+		return " (this is a blog post: use `community blog`)"
+	case KindLibrary:
+		return " (this is a library entry: use `community library`)"
+	}
+	return ""
+}
+
+// LibraryFileName is the kb file name (without .md) of a library entry.
+func LibraryFileName(slug string) string { return slug }
 
 // BlogSlug returns the final path segment of a validated blog path.
 func BlogSlug(path string) string { return path[strings.LastIndex(path, "/")+1:] }

@@ -18,27 +18,32 @@ var communityFlags struct {
 	baseURL string
 
 	page    int
+	pages   int
 	sort    string
 	typ     string
+	require []string
+	group   string
 	urlOnly bool
 	limit   int
 
 	jsonOutput bool
 	stdout     bool
 	refresh    bool
+	download   bool
 }
 
 var communityCmd = &cobra.Command{
 	Use:     "community",
 	Aliases: []string{"c", "comm"},
-	Short:   "Search and read IBM Community discussions, Q&A and blogs (community.ibm.com)",
-	Long: `Direct access to peer troubleshooting threads, questions and answers, and blogs on
-https://community.ibm.com, bypassing the browser and its tracking scripts.
+	Short:   "Search and read IBM Community discussions, Q&A, blogs and library entries (community.ibm.com)",
+	Long: `Direct access to peer troubleshooting threads, questions and answers, blogs and library
+documents on https://community.ibm.com, bypassing the browser and its tracking scripts.
 
-  community search <query>      full-text search
-  community get <slug-or-url>   discussion or question + all replies -> <data>/kb/community/discussions/
-  community blog <url-or-path>  blog post -> <data>/kb/community/blogs/
-  community group <slug>        recent threads and blogs of a topic group (e.g. aspera, informix)
+  community search <query>        full-text search
+  community get <slug-or-url>     discussion or question + all replies -> <data>/kb/community/discussions/
+  community blog <url-or-path>    blog post -> <data>/kb/community/blogs/
+  community library <slug-or-url> library entry + attachment list -> <data>/kb/community/library/
+  community group <slug>          recent threads and blogs of a topic group (e.g. aspera, informix)
 
 Community content is user generated: cite author, date and link, and prefer
 official documentation (ibmdocs fetch) where the two disagree.`,
@@ -57,8 +62,13 @@ func init() {
 	}
 	sf := searchC.Flags()
 	sf.StringVarP(&communityFlags.typ, "type", "t", "all",
-		"Keep only one content type of the returned page: all, discussion, question, blog, library")
-	sf.IntVarP(&communityFlags.page, "page", "p", 1, "Page number (IBM serves 10 hits per page, before --type filtering)")
+		"Keep only one content type of the returned pages: all, discussion, question, blog, library")
+	sf.StringArrayVar(&communityFlags.require, "require", nil,
+		"Keep only hits whose title or snippet contains this text, case-insensitive (repeatable: all must match)")
+	sf.StringVar(&communityFlags.group, "group", "", "Keep only hits of groups whose name contains this text, case-insensitive (e.g. integration)")
+	sf.IntVarP(&communityFlags.page, "page", "p", 1, "First page number (IBM serves 10 hits per page, before filtering)")
+	sf.IntVar(&communityFlags.pages, "pages", 1,
+		fmt.Sprintf("Number of pages to walk from --page, merged and de-duplicated by URL (1-%d)", community.MaxSearchPages))
 	sf.StringVar(&communityFlags.sort, "sort", "relevance", "Sort order: relevance or date (most recent first)")
 	sf.BoolVar(&communityFlags.jsonOutput, "json", false, "Output structured JSON")
 	sf.BoolVar(&communityFlags.urlOnly, "url-only", false, "Print only the result URLs")
@@ -88,6 +98,22 @@ and 'community group').`,
 	bf.BoolVar(&communityFlags.jsonOutput, "json", false, "Output structured JSON")
 	bf.BoolVar(&communityFlags.refresh, "refresh", false, "Force re-fetching even if cached within TTL")
 
+	libraryC := &cobra.Command{
+		Use:   "library <slug-or-url>",
+		Short: "Fetch a library entry (document) and list its attachments",
+		Long: `Fetch a library entry: a document of a group's Library tab (URL path /viewdocument/<slug>,
+printed by 'community search --type library'). The description and tags go to the Markdown file;
+attachments (PDF, slides, archives) are listed with name, size, upload date and link. With
+--download they are also saved to <data>/kb/community/files/<slug>/ (not converted to text).`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(_ *cobra.Command, args []string) error { return runCommunityLibrary(args[0]) },
+	}
+	lf := libraryC.Flags()
+	lf.BoolVar(&communityFlags.download, "download", false, "Also download the attachments to <data>/kb/community/files/<slug>/")
+	lf.BoolVar(&communityFlags.stdout, "stdout", false, "Print Markdown to stdout instead of only writing to <data>/kb/community/library/")
+	lf.BoolVar(&communityFlags.jsonOutput, "json", false, "Output structured JSON (metadata, description, attachments)")
+	lf.BoolVar(&communityFlags.refresh, "refresh", false, "Force re-fetching even if cached within TTL")
+
 	groupC := &cobra.Command{
 		Use:   "group <group-slug-or-key>",
 		Short: "List recent threads and blogs of a topic group",
@@ -99,7 +125,7 @@ and 'community group').`,
 		fmt.Sprintf("Maximum number of recent threads, and of recent blogs, to list (1-%d)", community.MaxGroupLimit))
 	grf.BoolVar(&communityFlags.jsonOutput, "json", false, "Output structured JSON")
 
-	communityCmd.AddCommand(searchC, getC, blogC, groupC)
+	communityCmd.AddCommand(searchC, getC, blogC, libraryC, groupC)
 	rootCmd.AddCommand(communityCmd)
 }
 
@@ -124,7 +150,8 @@ func runCommunitySearch(query string) error {
 	defer report()
 
 	res, err := c.Search(community.SearchOptions{
-		Query: query, Page: communityFlags.page, Sort: communityFlags.sort, Type: communityFlags.typ,
+		Query: query, Page: communityFlags.page, Pages: communityFlags.pages, Sort: communityFlags.sort,
+		Type: communityFlags.typ, Require: communityFlags.require, Group: communityFlags.group,
 	})
 	if err != nil {
 		return err
@@ -137,10 +164,10 @@ func runCommunitySearch(query string) error {
 			fmt.Println(r.URL)
 		}
 	default:
-		fmt.Printf("=== IBM Community Search: %q (Total: %d matches, page %d, showing %d of type %s) ===\n",
-			res.Query, res.Total, res.Page, len(res.Results), communityFlags.typ)
+		fmt.Printf("=== IBM Community Search: %q (Total: %d matches, page %d, %d page(s) read, showing %d of type %s) ===\n",
+			res.Query, res.Total, res.Page, res.Pages, len(res.Results), communityFlags.typ)
 		for _, r := range res.Results {
-			meta := strings.Join(nonEmpty(r.Type, r.Author, r.Added, r.Group), " · ")
+			meta := strings.Join(nonEmpty(r.Type, r.Author, addedLabel(r), r.Group), " · ")
 			fmt.Printf("\n• %s\n  %s\n  URL:  %s\n", r.Title, meta, r.URL)
 			if r.Snippet != "" {
 				fmt.Printf("  Desc: %s\n", r.Snippet)
@@ -148,6 +175,18 @@ func runCommunitySearch(query string) error {
 		}
 	}
 	return nil
+}
+
+// addedLabel shows the absolute date of a hit; "~" marks a date derived from
+// IBM's relative text ("16 days ago"), which keeps that text in brackets.
+func addedLabel(h community.SearchHit) string {
+	switch {
+	case h.AddedDate == "":
+		return h.Added
+	case h.AddedApprox:
+		return "~" + h.AddedDate + " (" + h.Added + ")"
+	}
+	return h.AddedDate
 }
 
 func nonEmpty(ss ...string) []string {
@@ -267,6 +306,70 @@ func runCommunityBlog(target string) error {
 		return fmt.Errorf("write community markdown: %w", err)
 	}
 	return finishCommunityPage(bp, path, fromCache, b.Markdown, b)
+}
+
+func runCommunityLibrary(target string) error {
+	c, report, err := newCommunityClient()
+	if err != nil {
+		return err
+	}
+	defer report()
+
+	slug, err := c.ResolveLibrary(target)
+	if err != nil {
+		return err
+	}
+	e, fromCache, err := communityPage(
+		cache.KeyCommunity(cfg.DataDir, "library/"+slug+".html"), communityFlags.refresh,
+		func() ([]byte, error) { return c.LibraryRaw(slug) },
+		func(src string) (*community.LibraryEntry, error) {
+			return community.ParseLibraryEntry(src, c.LibraryURL(slug))
+		})
+	if err != nil {
+		if errors.Is(err, community.ErrNotFound) {
+			return fmt.Errorf("no library entry %q on IBM Community", slug)
+		}
+		return err
+	}
+	if err := resolveAttachments(c, slug, e, communityFlags.download); err != nil {
+		return err
+	}
+	e.Markdown = community.RenderLibraryEntry(e)
+	path, err := kb.WriteCommunityFile(cfg.DataDir, kb.CommunityLibrary, community.LibraryFileName(slug), e.Markdown)
+	if err != nil {
+		return fmt.Errorf("write community markdown: %w", err)
+	}
+	return finishCommunityPage("library/"+slug, path, fromCache, e.Markdown, e)
+}
+
+// resolveAttachments records the local copy of every attachment that exists in
+// kb/community/files/<slug>/ and, with download, fetches the missing ones.
+// The first failed download aborts: a partial set must not look complete.
+func resolveAttachments(c *community.Client, slug string, e *community.LibraryEntry, download bool) error {
+	for i := range e.Attachments {
+		a := &e.Attachments[i]
+		name, ok := community.SafeFileName(a.Name)
+		if !ok {
+			return fmt.Errorf("attachment %q of %s has no usable file name", a.Name, slug)
+		}
+		local := kb.CommunityFilePath(cfg.DataDir, slug, name)
+		if _, err := os.Stat(local); err == nil && !communityFlags.refresh {
+			a.Local = local
+			continue
+		}
+		if !download {
+			continue
+		}
+		data, err := c.DownloadFile(a.URL)
+		if err != nil {
+			return fmt.Errorf("download %s: %w", a.Name, err)
+		}
+		if a.Local, err = kb.WriteCommunityAsset(cfg.DataDir, slug, name, data); err != nil {
+			return fmt.Errorf("write attachment %s: %w", a.Name, err)
+		}
+		fmt.Fprintf(os.Stderr, "  ✓ attachment %s (%d bytes) -> %s\n", a.Name, len(data), a.Local)
+	}
+	return nil
 }
 
 // groupListing is the JSON shape of `community group`.

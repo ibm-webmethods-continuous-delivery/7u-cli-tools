@@ -285,14 +285,18 @@ func listProductSlugs(dataDir string) []string {
 }
 
 // CommunityDir is the kb/ sub-folder that holds IBM Community content
-// (`ibmdocs community get|blog`). Like ProductsDir it is not a documentation
-// product key: index and trim walkers must skip it.
+// (`ibmdocs community get|blog|library`). Like ProductsDir it is not a
+// documentation product key: index and trim walkers must skip it.
 const CommunityDir = "community"
 
-// Community sections below kb/community/.
+// Community sections below kb/community/. CommunityFiles holds downloaded
+// library attachments (kb/community/files/<entry-slug>/<file>); it is not
+// indexed because it holds no Markdown.
 const (
 	CommunityDiscussions = "discussions"
 	CommunityBlogs       = "blogs"
+	CommunityLibrary     = "library"
+	CommunityFiles       = "files"
 )
 
 // IsCommunityPath reports whether a kb-relative, slash-separated path lies
@@ -311,17 +315,34 @@ func WriteCommunityFile(dataDir, section, name, markdown string) (string, error)
 	return path, os.WriteFile(path, []byte(markdown), 0o644)
 }
 
+// CommunityFilePath returns kb/community/files/<entrySlug>/<fileName>. Both
+// parts must already be validated (see community.Client and
+// community.SafeFileName).
+func CommunityFilePath(dataDir, entrySlug, fileName string) string {
+	return filepath.Join(dataDir, "kb", CommunityDir, CommunityFiles, entrySlug, fileName)
+}
+
+// WriteCommunityAsset writes a downloaded library attachment to
+// CommunityFilePath and returns the path.
+func WriteCommunityAsset(dataDir, entrySlug, fileName string, data []byte) (string, error) {
+	path := CommunityFilePath(dataDir, entrySlug, fileName)
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	return path, os.WriteFile(path, data, 0o644)
+}
+
 type communityItem struct {
 	rel   string // path relative to kb/community/, slash-separated
 	title string
 }
 
-// listCommunity returns every kb/community/{discussions,blogs}/*.md file with
-// the title taken from its first "# " heading, sorted by path.
+// listCommunity returns every kb/community/{discussions,blogs,library}/*.md
+// file with the title taken from its first "# " heading, sorted by path.
 func listCommunity(dataDir string) []communityItem {
 	root := filepath.Join(dataDir, "kb", CommunityDir)
 	var items []communityItem
-	for _, section := range []string{CommunityDiscussions, CommunityBlogs} {
+	for _, section := range []string{CommunityDiscussions, CommunityBlogs, CommunityLibrary} {
 		entries, err := os.ReadDir(filepath.Join(root, section))
 		if err != nil {
 			continue

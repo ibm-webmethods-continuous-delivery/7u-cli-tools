@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/ibm-webmethods-continuous-delivery/7u-cli-tools/code/ibmdocs/internal/cache"
+	"github.com/ibm-webmethods-continuous-delivery/7u-cli-tools/code/ibmdocs/internal/community"
 )
 
 const testGroupKey = "6f5c7fb2-9873-40ee-8d3e-b0f02f50d0e9"
@@ -29,6 +30,7 @@ func communityServer(t *testing.T) (*httptest.Server, func() []string) {
 	}
 	question, discussion := read("question.html"), read("discussion.html")
 	blog, threads, blogs := read("blog.html"), read("threads.html"), read("blogs.html")
+	library, libraryFile := read("library.html"), read("library-file.html")
 
 	var mu sync.Mutex
 	var paths []string
@@ -50,6 +52,12 @@ func communityServer(t *testing.T) (*httptest.Server, func() []string) {
 				return
 			}
 			_, _ = w.Write([]byte("<html><title>- IBM Community</title></html>"))
+		case p == "/community/user/viewdocument/the-article":
+			_, _ = w.Write(library)
+		case p == "/community/user/viewdocument/the-file":
+			_, _ = w.Write(libraryFile)
+		case p == "/HigherLogic/System/DownloadDocumentFile.ashx":
+			_, _ = w.Write([]byte("%PDF-1.7 fake"))
 		case p == "/community/user/groups/aspera":
 			_, _ = w.Write([]byte(`<title>IBM Aspera - IBM Community</title><input id="DefaultMasterHdnCommunityKey" value="` + testGroupKey + `" />`))
 		case p == "/community/user/groups/community-home/digestviewer":
@@ -82,6 +90,10 @@ func setupCommunityCmd(t *testing.T, srv *httptest.Server) string {
 	communityFlags.stdout = false
 	communityFlags.jsonOutput = false
 	communityFlags.limit = 15
+	communityFlags.download = false
+	communityFlags.pages = 1
+	communityFlags.require = nil
+	communityFlags.group = ""
 	return dir
 }
 
@@ -254,6 +266,21 @@ func TestRunCommunityGroup(t *testing.T) {
 	}
 }
 
+func TestAddedLabel(t *testing.T) {
+	for _, tc := range []struct {
+		h    community.SearchHit
+		want string
+	}{
+		{community.SearchHit{Added: "08/12/25", AddedDate: "2025-08-12"}, "2025-08-12"},
+		{community.SearchHit{Added: "16 days ago", AddedDate: "2026-11-28", AddedApprox: true}, "~2026-11-28 (16 days ago)"},
+		{community.SearchHit{Added: "sometime"}, "sometime"},
+	} {
+		if got := addedLabel(tc.h); got != tc.want {
+			t.Errorf("addedLabel(%+v) = %q, want %q", tc.h, got, tc.want)
+		}
+	}
+}
+
 func TestRunCommunitySearch_ValidatesPage(t *testing.T) {
 	srv, _ := communityServer(t)
 	setupCommunityCmd(t, srv)
@@ -290,5 +317,96 @@ func TestBuildKBAndTrim_LeaveCommunityAlone(t *testing.T) {
 	}
 	if _, err := os.Stat(thread); err != nil {
 		t.Errorf("community page must survive trim: %v", err)
+	}
+}
+
+func TestRunCommunityLibrary_ArticleWritesKBAndIndex(t *testing.T) {
+	srv, paths := communityServer(t)
+	dir := setupCommunityCmd(t, srv)
+
+	if err := runCommunityLibrary(srv.URL + "/community/user/viewdocument/the-article?CommunityKey=k&tab=librarydocuments"); err != nil {
+		t.Fatal(err)
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "kb", "community", "library", "the-article.md"))
+	if err != nil || !strings.HasPrefix(string(md), "# Helm Charts: Deploying webMethods Components in Kubernetes") {
+		t.Fatalf("kb file: %v\n%.200s", err, md)
+	}
+	if _, err := os.Stat(cache.KeyCommunity(dir, "library/the-article.html")); err != nil {
+		t.Errorf("raw page not cached: %v", err)
+	}
+	idx, _ := os.ReadFile(filepath.Join(dir, "kb", "community", "INDEX.md"))
+	if !strings.Contains(string(idx), "library/the-article.md") {
+		t.Errorf("community index lacks the entry:\n%s", idx)
+	}
+	before := len(paths())
+	if err := runCommunityLibrary("the-article"); err != nil || len(paths()) != before {
+		t.Errorf("second call must be served from the cache: err=%v paths=%v", err, paths())
+	}
+}
+
+func TestRunCommunityLibrary_ListsAttachmentsAndDownloadsOnRequest(t *testing.T) {
+	srv, paths := communityServer(t)
+	dir := setupCommunityCmd(t, srv)
+	asset := filepath.Join(dir, "kb", "community", "files", "the-file", "webMethodsMFT_InstallGuide.pdf")
+	entry := filepath.Join(dir, "kb", "community", "library", "the-file.md")
+	downloads := func() int {
+		n := 0
+		for _, p := range paths() {
+			if strings.HasSuffix(p, "DownloadDocumentFile.ashx") {
+				n++
+			}
+		}
+		return n
+	}
+
+	// Default: the attachment is listed, not downloaded.
+	if err := runCommunityLibrary("the-file"); err != nil {
+		t.Fatal(err)
+	}
+	md, _ := os.ReadFile(entry)
+	if !strings.Contains(string(md), "## Attachments") || !strings.Contains(string(md), "webMethodsMFT_InstallGuide.pdf") || strings.Contains(string(md), "downloaded:") {
+		t.Errorf("listing:\n%s", md)
+	}
+	if _, err := os.Stat(asset); !os.IsNotExist(err) || downloads() != 0 {
+		t.Fatalf("attachment fetched without --download: err=%v downloads=%d", err, downloads())
+	}
+
+	// --download saves it and the entry points to the local copy.
+	communityFlags.download = true
+	if err := runCommunityLibrary("the-file"); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(asset); err != nil || string(b) != "%PDF-1.7 fake" || downloads() != 1 {
+		t.Fatalf("download: %q err=%v downloads=%d", b, err, downloads())
+	}
+	md, _ = os.ReadFile(entry)
+	if !strings.Contains(string(md), "downloaded: `"+asset+"`") {
+		t.Errorf("entry lacks the local path:\n%s", md)
+	}
+
+	// A later plain call keeps pointing to the local copy and does not re-download.
+	communityFlags.download = false
+	if err := runCommunityLibrary("the-file"); err != nil || downloads() != 1 {
+		t.Fatalf("err=%v downloads=%d", err, downloads())
+	}
+	if md, _ = os.ReadFile(entry); !strings.Contains(string(md), "downloaded:") {
+		t.Errorf("local copy forgotten:\n%s", md)
+	}
+}
+
+func TestRunCommunityLibrary_NotFoundAndWrongCommand(t *testing.T) {
+	srv, _ := communityServer(t)
+	dir := setupCommunityCmd(t, srv)
+
+	if err := runCommunityLibrary("no-such-entry"); err == nil || !strings.Contains(err.Error(), "no library entry") {
+		t.Errorf("missing entry: err = %v", err)
+	}
+	if err := runCommunityGet(srv.URL + "/community/user/viewdocument/the-article"); err == nil || !strings.Contains(err.Error(), "community library") {
+		t.Errorf("get on a library URL: err = %v", err)
+	}
+	for _, p := range []string{filepath.Join(dir, "kb"), filepath.Join(dir, "cache")} {
+		if _, err := os.Stat(p); !os.IsNotExist(err) {
+			t.Errorf("%s must not exist after failures: %v", p, err)
+		}
 	}
 }

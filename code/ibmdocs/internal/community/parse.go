@@ -14,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	htmlmd "github.com/JohannesKaufmann/html-to-markdown/v2"
 	xhtml "golang.org/x/net/html"
@@ -38,15 +39,20 @@ type SearchHit struct {
 	Type    string `json:"type"` // IBM's label, e.g. "Answer", "Blog Entry"
 	Snippet string `json:"snippet,omitempty"`
 	Author  string `json:"author,omitempty"`
-	Added   string `json:"added,omitempty"`
-	Group   string `json:"group,omitempty"`
+	Added   string `json:"added,omitempty"` // as IBM shows it: "16 days ago" or "10/09/26"
+	// AddedDate is Added as yyyy-mm-dd. IBM shows recent hits relative to today;
+	// AddedApprox is true when AddedDate was derived from such a relative text.
+	AddedDate   string `json:"addedDate,omitempty"`
+	AddedApprox bool   `json:"addedApprox,omitempty"`
+	Group       string `json:"group,omitempty"`
 }
 
-// SearchResult is a parsed search page.
+// SearchResult is a parsed search page, or the merged pages of one search.
 type SearchResult struct {
 	Query   string      `json:"query"`
-	Page    int         `json:"page"`
-	Total   int         `json:"total"` // matches for the query, all types
+	Page    int         `json:"page"`            // first page
+	Pages   int         `json:"pages,omitempty"` // pages fetched (set by Client.Search)
+	Total   int         `json:"total"`           // matches for the query, all types
 	Results []SearchHit `json:"results"`
 }
 
@@ -103,7 +109,55 @@ var (
 	addedRE   = regexp.MustCompile(`(?i)^added\s*`)
 	blankRE   = regexp.MustCompile(`\n{3,}`)
 	zeroKeyRE = regexp.MustCompile(`^0{8}-0{4}-0{4}-0{4}-0{12}$`)
+	relDateRE = regexp.MustCompile(`(?i)^(\d+|an?)\s+(minute|hour|day|week|month|year)s?\s+ago$`)
+	usDateRE  = regexp.MustCompile(`^(\d{2})/(\d{2})/(\d{2})$`)
 )
+
+// now is replaced by tests.
+var now = time.Now
+
+// addedDate converts the "Added" text of a search hit to yyyy-mm-dd. approx is
+// true for relative texts ("16 days ago", "yesterday"), which only locate the
+// day relative to today. Unknown formats yield "".
+func addedDate(s string, today time.Time) (date string, approx bool) {
+	s = strings.TrimSpace(s)
+	if m := usDateRE.FindStringSubmatch(s); m != nil { // mm/dd/yy
+		if t, err := time.Parse("01/02/06", s); err == nil {
+			return t.Format("2006-01-02"), false
+		}
+		return "", false
+	}
+	switch strings.ToLower(s) {
+	case "today":
+		return today.Format("2006-01-02"), true
+	case "yesterday":
+		return today.AddDate(0, 0, -1).Format("2006-01-02"), true
+	}
+	m := relDateRE.FindStringSubmatch(s)
+	if m == nil {
+		return "", false
+	}
+	n := 1
+	if m[1][0] >= '0' && m[1][0] <= '9' {
+		n, _ = strconv.Atoi(m[1])
+	}
+	t := today
+	switch strings.ToLower(m[2]) {
+	case "minute":
+		t = today.Add(-time.Duration(n) * time.Minute)
+	case "hour":
+		t = today.Add(-time.Duration(n) * time.Hour)
+	case "day":
+		t = today.AddDate(0, 0, -n)
+	case "week":
+		t = today.AddDate(0, 0, -7*n)
+	case "month":
+		t = today.AddDate(0, -n, 0)
+	case "year":
+		t = today.AddDate(-n, 0, 0)
+	}
+	return t.Format("2006-01-02"), true
+}
 
 // ---------------------------------------------------------------------------
 // DOM helpers
@@ -243,8 +297,8 @@ func kindOf(u string) string {
 		return KindDiscussion
 	case strings.Contains(u, userPath+"blogs/"):
 		return "blog"
-	case strings.Contains(u, userPath+"viewdocument/"):
-		return "library"
+	case strings.Contains(u, userPath+libraryPath):
+		return KindLibrary
 	case strings.Contains(u, userPath+"groups/"):
 		return "group"
 	}
@@ -267,11 +321,19 @@ func bodyMarkdown(n *xhtml.Node, shift int) string {
 		switch c.Data {
 		case "script", "style", "img", "iframe", "svg", "button", "noscript", "form", "input", "video":
 			drop = append(drop, c)
+		case "div":
+			if hasClass(c, "lightbox-wrapper") { // image preview: only a link with the picture's file name
+				drop = append(drop, c)
+			}
 		case "h1", "h2", "h3", "h4", "h5", "h6":
 			if lvl := int(c.Data[1] - '0'); shift > 0 {
 				c.Data = "h" + strconv.Itoa(min(6, lvl+shift))
 			}
 		case "a":
+			if hasClass(c, "anchor") && plainText(c) == "" { // empty heading permalink
+				drop = append(drop, c)
+				return false
+			}
 			for i, a := range c.Attr {
 				if a.Key == "href" {
 					if strings.HasPrefix(a.Val, "/") && !strings.HasPrefix(a.Val, "//") {
@@ -337,6 +399,7 @@ func ParseSearch(src, query string, page int, typ string) (*SearchResult, error)
 		h.Snippet = plainText(findFirst(row, tagClass("p", "match-block")))
 		h.Author = plainText(findFirst(findFirst(row, tagClass("div", "owner-name")), tag("a")))
 		h.Added = addedRE.ReplaceAllString(plainText(findFirst(row, tagClass("div", "meta-content-date"))), "")
+		h.AddedDate, h.AddedApprox = addedDate(h.Added, now())
 		for _, g := range findAll(row, func(n *xhtml.Node) bool {
 			return n.Data == "a" && plainText(n) == "View Group" && attr(n, "title") != ""
 		}) {

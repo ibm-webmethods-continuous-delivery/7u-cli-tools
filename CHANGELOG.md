@@ -18,7 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `get`/`blog` write Markdown to `<data>/kb/community/{discussions,blogs}/` and cache the raw page under `cache/community/` (honours `--cache-ttl`, `--refresh`; wrong-kind and error pages are never cached).
   - `--community-base-url` / `IBMDOCS_COMMUNITY_BASE_URL` to override the community.ibm.com base URL.
   - Shared HTTP core with `product` (`newHTTPClient`): pacing, 429 retry, `requests.log`, `--http-debug`, proxy and TLS options.
-- `kb/INDEX.md` lists the fetched product overviews and community pages; `kb/community/INDEX.md` is generated.
+  - `community library <slug-or-url>` (`--download`, `--stdout`, `--json`, `--refresh`) fetches a library entry (`/viewdocument/`) to `<data>/kb/community/library/<slug>.md` with title, author, date, hashtags, description and the attachment list. `--download` saves the attachments to `<data>/kb/community/files/<slug>/` (PRD §5.12.5, §7.6).
+  - `community search` gets `--require <text>` (repeatable), `--group <text>` and `--pages N` (1-10). Hits of the same URL are reported once, and every hit gets an absolute `addedDate` (`addedApprox` when calculated from "N days ago") (PRD §5.12.1).
+  - `community get` and `community blog` name the right command when given a URL of another kind.
+- `kb/INDEX.md` lists the fetched product overviews and community pages (including library entries); `kb/community/INDEX.md` is generated.
 - `ibmdocs` agent skill: product discovery and community troubleshooting workflows.
 
 ### Fixed
@@ -26,7 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Notes
 - `kb/products/` and `kb/community/` are skipped by `build-kb` index generation and by `trim`.
-- IBM Community search cannot filter by type server-side, so `--type` filters the returned page of 10 hits.
+- IBM Community search cannot filter server-side, so `--type`, `--require` and `--group` filter the fetched pages (10 hits each).
+- Library attachments are stored as downloaded; they are not converted to text and not indexed.
 - IBM Community blogs are addressed by author and date; `community blog` needs the URL or `author/yyyy/mm/dd/slug`.
 - Community content is user generated; cite author, date and link, and prefer official documentation on conflict.
 - IBM serves only page sizes 10, 20 and 30 for `product search --size`.
