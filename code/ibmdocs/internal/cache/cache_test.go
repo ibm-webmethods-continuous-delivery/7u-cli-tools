@@ -113,3 +113,17 @@ func TestKeyProductAndRawRoundTrip(t *testing.T) {
 		t.Errorf("temp file left behind: %v", err)
 	}
 }
+
+func TestKeyCommunity(t *testing.T) {
+	got := filepath.ToSlash(KeyCommunity("data", "threads/question/x.html"))
+	if got != "data/cache/community/threads/question/x.html" {
+		t.Errorf("KeyCommunity = %q", got)
+	}
+	path := KeyCommunity(t.TempDir(), "blogs/a/2025/08/12/p.html")
+	if err := SaveRaw(path, []byte("<html/>")); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := LoadRaw(path); err != nil || string(b) != "<html/>" {
+		t.Errorf("LoadRaw = %q, %v", b, err)
+	}
+}

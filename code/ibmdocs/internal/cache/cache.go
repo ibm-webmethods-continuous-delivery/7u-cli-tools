@@ -72,6 +72,13 @@ func KeyProduct(dataDir, name string) string {
 	return filepath.Join(dataDir, "cache", "products", filepath.FromSlash(name))
 }
 
+// KeyCommunity returns the filesystem path for a raw IBM Community page cache
+// entry: <dataDir>/cache/community/<name>. name is a slash-separated relative
+// path such as "threads/question/<slug>.html" or "blogs/<path>.html".
+func KeyCommunity(dataDir, name string) string {
+	return filepath.Join(dataDir, "cache", "community", filepath.FromSlash(name))
+}
+
 // LoadRaw reads the raw cache file at path.
 func LoadRaw(path string) ([]byte, error) { return os.ReadFile(path) }
 

@@ -104,6 +104,29 @@ Notes: `product search --size` is honoured only for 10, 20 and 30 (anything else
 marketing-level content: cite them as `https://www.ibm.com/products/<slug>`, and never use them for API or
 configuration details.
 
+### Community troubleshooting on community.ibm.com (when the docs do not explain an error)
+
+When documentation does not explain an error message or a real-world behaviour, search peer
+discussions, Q&A and blogs:
+
+```sh
+ibmdocs community search "<error text or keywords>" [--type question|discussion|blog|library] [--sort date] [--page N]
+ibmdocs community get <slug-or-url>        # thread + all replies -> <data-dir>/kb/community/discussions/
+ibmdocs community blog <url-or-path>       # blog post -> <data-dir>/kb/community/blogs/
+ibmdocs community group <slug> [-n 15]     # recent threads and blogs of a topic group (e.g. aspera)
+```
+
+1. `community search` with the exact error text; add `--type question` to keep only Q&A hits of the page.
+2. `community get <url>` for the most relevant hits and read `<data-dir>/kb/community/discussions/<slug>.md`
+   (questions are stored as `question-<slug>.md`).
+3. Blogs are addressed by author and date: pass the full URL or `author/yyyy/mm/dd/slug` to `community blog`.
+4. Confirm any proposed fix against the official documentation (Step 4) before applying it.
+
+Notes: IBM serves 10 hits per search page and cannot filter by type server-side, so `--type` filters the
+returned page; use `--page` for more. `get` and `blog` reuse the cache within `--cache-ttl`; `--refresh`
+forces a re-fetch. Community content is user generated: cite author, date and link, flag accepted or
+dated answers, and prefer official documentation where the two disagree.
+
 ---
 
 ## Step 4 — Fetch the documentation
@@ -230,6 +253,10 @@ ibmdocs build-kb
 | `ibmdocs product ai-summary "<query>"` | watsonx product comparison |
 | `ibmdocs product get <slug>` | Product overview -> `kb/products/<slug>.md` |
 | `ibmdocs product catalog` | Catalog size, facets, sort options |
+| `ibmdocs community search "<query>"` | Search peer discussions, Q&A and blogs on community.ibm.com |
+| `ibmdocs community get <slug-or-url>` | Thread + replies -> `kb/community/discussions/` |
+| `ibmdocs community blog <url-or-path>` | Blog post -> `kb/community/blogs/` |
+| `ibmdocs community group <slug>` | Recent threads and blogs of a topic group |
 | `ibmdocs fetch "<url>"` | Fetch a single topic |
 | `ibmdocs fetch "<url>" --recursive --depth 2` | Fetch topic + 2 levels of children |
 | `ibmdocs fetch "<url>" --recursive --refresh` | Force a re-fetch, ignoring the cache TTL |

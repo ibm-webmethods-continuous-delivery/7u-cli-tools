@@ -1,16 +1,16 @@
-# Product Requirements — IBM Documentation & Products Fetcher CLI (`ibmdocs`)
+# Product Requirements — IBM Documentation, Products & Community Fetcher CLI (`ibmdocs`)
 
-**Version:** 0.2.0-draft
-**Status:** Requirements (Incremented with IBM Products Catalog & Info Fetching)
-**Source spikes:** `1c-spike-ibm-doc-fetcher`, `spike-ibm-products-info-fetching`
+**Version:** 0.3.0
+**Status:** Requirements (Incremented with IBM Community Discussion, Q&A & Blog Fetching)
+**Source spikes:** `1c-spike-ibm-doc-fetcher`, `spike-ibm-products-info-fetching`, `spike-ibm-community-fetching`
 
 ---
 
 ## 1. Purpose
 
-`ibmdocs` is a portable, statically-linked command-line tool that fetches IBM technical documentation and IBM product catalog information from public IBM APIs, caches it locally, and exports it as agent-ready Markdown. It is designed to be used directly by human operators and by AI agents as a deterministic, dependency-free knowledge retrieval tool.
+`ibmdocs` is a portable, statically-linked command-line tool that fetches IBM technical documentation, IBM product catalog information, and IBM Community peer discussions/blogs from public IBM endpoints, caches it locally, and exports it as agent-ready Markdown. It is designed to be used directly by human operators and by AI agents as a deterministic, dependency-free knowledge retrieval tool.
 
-In addition to deep technical documentation (`ibm.com/docs`), `ibmdocs` supports product discovery, catalog search, watsonx AI product synthesis, and product detail extraction from `https://www.ibm.com/products`.
+In addition to deep technical documentation (`ibm.com/docs`) and product discovery (`ibm.com/products`), `ibmdocs` supports searching and extracting real-world troubleshooting advice, practitioner discussions, Q&A solutions, and expert blogs from IBM Community (`https://community.ibm.com`).
 
 The tool is **not** an MCP server and has no runtime service component. It is a batch CLI — run it, get files, done.
 
@@ -71,10 +71,11 @@ The CLI MUST accept a `--data` flag (or `-d` shorthand) pointing to a local dire
 
 ```
 <data>/
-  cache/          # Raw API responses, keyed by product + topic or catalog queries
+  cache/          # Raw API responses, keyed by product + topic, catalog queries, or community content
     toc/          # TOC responses, one per product key
     content/      # Content responses ({href, product_key, source_url, html}), one per topic href
     products/     # Raw Product catalog responses (model.json, search HTML, product HTML)
+    community/    # Raw Higher Logic community responses (search HTML/JSON, thread HTML, blog HTML)
   kb/             # Agent-ready Markdown exports
     <product-key>/# Technical documentation topics
       <topic>/
@@ -82,7 +83,13 @@ The CLI MUST accept a `--data` flag (or `-d` shorthand) pointing to a local dire
       INDEX.md
     products/     # Product overview and specification Markdown exports
       <slug>.md   # Clean Markdown for a product (e.g. webmethods-integration.md)
-    INDEX.md      # Top-level index across all products and documentation
+    community/    # Community discussions, Q&A, and blog Markdown exports
+      discussions/# Threaded discussion and Q&A Markdown files
+        <slug>.md # Discussion/question with questioner & chronological replies
+      blogs/      # Community blog Markdown files
+        <slug>.md # Standalone blog post
+      INDEX.md    # Index of fetched community topics and discussions
+    INDEX.md      # Top-level index across all products, documentation, and community knowledge
   index.json      # Fetch index: URL → { fetched_at, depth, topics_count, status }
   debug/          # HTTP traffic dumps (written only when --http-debug is active)
     <YYYYMMDD-HHMMSS>-<method>-<sanitised-url>.req.txt
@@ -451,6 +458,77 @@ Fetches `.model.json` to inspect total product count, page definitions, facet ta
 
 ---
 
+### 5.12 `community` — IBM Community Subcommands (community.ibm.com)
+
+The `community` (aliases `c`, `comm`) command group provides direct access to peer troubleshooting discussions, practitioner questions and answers, technical blogs, and user group resources on `https://community.ibm.com` (Higher Logic platform).
+
+#### 5.12.1 `community search` — Search community discussions, Q&A, and blogs
+
+```
+ibmdocs community search <query> [flags]
+```
+
+Performs a full-text search across IBM Community content (discussions, questions, blogs, library entries, and topic groups).
+
+**Flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--type`, `-t` | `all` | Keep only one content type of the returned page: `all`, `discussion`, `question`, `blog`, `library` (IBM offers no server-side type filter, so this filters the 10 hits of the requested page) |
+| `--page`, `-p` | `1` | Page number (10 hits per page, before `--type` filtering) |
+| `--sort` | `relevance` | Sort order: `relevance`, `date` (most recent first) |
+| `--json` | false | Output structured JSON object (query, total, page, results) |
+| `--url-only` | false | Print only matching community URLs |
+
+#### 5.12.2 `community get` — Fetch discussion or Q&A thread with all replies
+
+```
+ibmdocs community get <slug-or-url> [flags]
+```
+
+Fetches the specified discussion or Q&A thread (e.g. `running-into-a-transferd-failure-on-a-particular-system...` or `https://community.ibm.com/community/user/question/...`), extracts the original poster's inquiry, attached logs/metadata, and all chronological replies/answers, and writes agent-ready clean Markdown to `<data>/kb/community/discussions/`. Discussions are written as `<slug>.md` and questions as `question-<slug>.md`, because the same slug can exist as both. A bare slug is tried as a discussion first, then as a question; a URL selects the kind from its path.
+
+**Flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--stdout` | false | Print extracted thread Markdown to stdout instead of only writing to `<data>/kb/community/discussions/` |
+| `--json` | false | Output structured JSON (metadata, original post, replies array) |
+| `--refresh` | false | Force re-fetching even if cached within TTL |
+
+#### 5.12.3 `community blog` — Fetch a community blog post
+
+```
+ibmdocs community blog <url-or-path> [flags]
+```
+
+Fetches the specified community blog article, extracts the author, publication date and formatted body, and writes agent-ready clean Markdown to `<data>/kb/community/blogs/<yyyy>-<mm>-<dd>-<slug>.md`. IBM addresses blogs by author and date, so a bare slug cannot be resolved: pass the blog URL (`https://community.ibm.com/community/user/blogs/...`) or the path `author/yyyy/mm/dd/slug`, both of which `community search` and `community group` print.
+
+**Flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--stdout` | false | Print extracted blog Markdown to stdout instead of only writing to `<data>/kb/community/blogs/` |
+| `--json` | false | Output structured JSON |
+| `--refresh` | false | Force re-fetching even if cached within TTL |
+
+#### 5.12.4 `community group` — List recent threads in a topic group
+
+```
+ibmdocs community group <group-slug-or-key> [flags]
+```
+
+Lists recent discussions, questions, and blogs published inside a specific topic group or community hub (e.g. `power-open-source-development`, `aspera`, `informix`). The group is given as a slug, a community key (UUID) or a group URL; the threads and the blogs are listed separately, each limited to `--limit`.
+
+**Flags:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--limit`, `-n` | `15` | Maximum number of recent threads, and of recent blogs, to list (1-100) |
+| `--json` | false | Output structured JSON |
+
+---
+
 ## 6. Fetch Index (`index.json`)
 
 The `index.json` file in the data root is the canonical record of all fetch operations. It serves as the input for `refresh` and `list`.
@@ -605,6 +683,37 @@ https://www.ibm.com/content/adobe-cms/us/en/products/jcr:content/root/table_of_c
 
 ---
 
+### 7.6 IBM Community (Higher Logic) Contract
+
+Discovered and validated in spike `spike-ibm-community-fetching`. IBM Community (`https://community.ibm.com`) runs on the Higher Logic Connected Community platform.
+
+**Base URL:**
+```text
+https://community.ibm.com
+```
+
+**Resource Endpoints & URL Shapes:**
+
+| Target | URL / Path Pattern | Method | Content Type | Purpose |
+|---|---|---|---|---|
+| **Search** | `/higherlogic/ui/mvc/common/facetedsearch/searchpartial?executesearch=True&SearchTerm={q}&p={page}&st={Relevance\|MostRecent\|LeastRecent}` | `GET` | `text/html` (partial) | Full-text search, 10 hits per page. Needs `X-Requested-With: XMLHttpRequest` and `Referer: {base}/community/user/search`; without that Referer the list is empty. The result page `/community/user/search?...` cannot be paged server-side and `type` is ignored by IBM. The hit type comes from the URL path (`question`, `discussion`, `blogs`, `viewdocument`, `groups`) |
+| **Discussion Thread** | `/community/user/discussion/{slug}` | `GET` | `text/html` (SSR) | Complete discussion thread with original post, code snippets, and all replies |
+| **Q&A Question** | `/community/user/question/{slug}` | `GET` | `text/html` (SSR) | Question thread with marked answers and practitioner responses |
+| **Blog Post** | `/community/user/blogs/{author}/{year}/{month}/{day}/{slug}` | `GET` | `text/html` (SSR) | Technical blog article with author metadata and formatted markdown-ready body |
+| **Topic Group Home** | `/community/user/groups/{slug}` | `GET` | `text/html` (SSR) | Carries the community key in `#DefaultMasterHdnCommunityKey`; an unknown slug yields an all-zero key |
+| **Group thread list** | `/community/user/groups/community-home/digestviewer?communitykey={uuid}&ResultsPerPage={10\|25\|50\|100}` | `GET` | `text/html` (partial) | Recent discussions and questions of a group |
+| **Group blog list** | `/community/user/groups/community-home/recent-community-blogs?communitykey={uuid}` | `GET` | `text/html` (partial) | Recent blogs of a group |
+
+Requesting a thread or blog with the wrong kind or an unknown slug returns HTTP 200 with an error or empty page, so a missing page is detected by parsing (not by status code) and is never cached. The Higher Logic OCAPI feed endpoint (`/higherlogic/ocapi/oc/feed/feed/getdata`) is not used.
+
+**Authentication & Anti-Bot Policy:**
+- All public discussion threads, questions, blogs, and search results are **unauthenticated**.
+- Content is server-side rendered (SSR), allowing deterministic retrieval via standard HTTP `GET`.
+- Requests MUST include a modern browser `User-Agent` (e.g. `Mozilla/5.0 (compatible; ibmdocs/{version})`).
+- Rate limiting follows standard exponential backoff and polite delay pacing (§7.3).
+
+---
+
 ## 8. Configuration Constants
 
 ### 8.1 Defaults (tunable at compile time via ldflags or at runtime via flags)
@@ -622,6 +731,7 @@ https://www.ibm.com/content/adobe-cms/us/en/products/jcr:content/root/table_of_c
 | `MAX_RETRY_WAIT` | `30s` | — | Maximum duration cap for any individual HTTP 429 retry backoff |
 | `DEFAULT_LANG` | `en` | `--lang` | Default language for IBM Docs API |
 | `CDN_BASE_URL` | `https://1.www.s81c.com` | `--cdn-base-url` / `IBMDOCS_CDN_BASE_URL` | Base URL for all IBM Docs CDN API requests |
+| `COMMUNITY_BASE_URL` | `https://community.ibm.com` | `--community-base-url` / `IBMDOCS_COMMUNITY_BASE_URL` | Base URL for IBM Community requests |
 | `DATA_FOLDER` | resolved per §4 (final fallback `./ibmdocs-data`) | `--data` / `IWCD_IBMDOCS_DATA_FOLDER` | Root of all persistent state; flag overrides env, env overrides XDG/home/CWD fallbacks |
 
 > **`MAX_TOPICS_PER_LEVEL` rationale:** The webMethods API Gateway Administration APIs TOC node has 16 children — all substantive REST API family references. A value of 5 caused topics 6-16 to be silently dropped, including Policy Management, Service Management, User Management, and Subscription Management (each 1,800–3,800 chars of API reference content). Raising to 10 captures the vast majority of real-world product trees while remaining bounded. Pass `--max-topics 0` to disable the cap entirely.
@@ -709,6 +819,27 @@ When converting product detail pages (`https://www.ibm.com/products/<slug>`) to 
    - Dynamic Media adaptive servlet JSON blobs (`{"widths": [...], "urls": ...}`).
    - Global masthead and footer link trees.
 
+### 10.6 Community Discussion, Q&A & Blog Extraction & Noise Stripping
+
+When converting IBM Community pages (`https://community.ibm.com/community/user/...`) to clean Markdown:
+
+1. **Structured Metadata Extraction:**
+   - OpenGraph & schema properties (`og:title`, `article:author`, `article:published_time`, `og:url`).
+   - Community group name (e.g. `IBM Aspera`, `webMethods`, `IBM MQ`).
+   - Thread metrics (reply count, recommendation/like count, accepted answer flag).
+2. **Discussion & Question Content:**
+   - Extract title as `# <Title>`.
+   - Extract original author, post timestamp, and question body with code blocks (`<pre><code>`) and attachments.
+   - Extract each response in chronological order under `## Replies` as `### Reply <N> by <Author> (<Date>)`.
+3. **Blog Post Content:**
+   - Extract article title, subtitle, author, publication date, and body paragraphs/headings.
+4. **Noise Stripped:**
+   - Higher Logic masthead, navigation tabs, user login buttons, and sidebar widgets.
+   - ASP.NET WebForms hidden inputs (`__VIEWSTATE`, `__EVENTVALIDATION`).
+   - Telemetry beacons (`/higherlogic/ocapi/oc/Metrics/Telemetry/SendTelemetry`).
+   - TrustArc consent dialogues and banner overlays.
+   - Profile badge images and social sharing buttons.
+
 ---
 
 ## 11. Caching Behaviour
@@ -747,6 +878,10 @@ Measured against the `urls-to-fetch-from-ibm-docs.txt` manifest (21 IBM Docs URL
 | `product ai-summary` (watsonx) | Keyword query | ~86ms | Target < 300ms (server-side cached) |
 | `product get` (detail extraction) | Product slug | ~190ms | Target < 400ms |
 | Product page token reduction | Detail HTML $\rightarrow$ Markdown | **97.5%–98.0%** | > 95% payload & token reduction |
+| `community search` | Keyword query | not measured | Target < 700ms |
+| `community get` (thread + replies) | Thread slug | not measured | Target < 600ms |
+| `community blog` (article) | Blog URL | not measured | Target < 500ms |
+| Community thread token reduction | Thread HTML $\rightarrow$ Markdown | not measured | Target > 90% payload & token reduction |
 
 **Per-topic network time:** ~370ms average per content request (observed range 280–730ms).
 
@@ -807,7 +942,7 @@ In addition to structured logging to stderr, the tool MUST maintain a persistent
 - `timestamp`: RFC 3339 UTC timestamp of when the request was initiated
 - `method`: HTTP method (always `GET` for current endpoints)
 - `url`: Full request URL including all query parameters
-- `command`: CLI subcommand that triggered the request (`fetch`, `fetch-file`, `search`, `refresh`, `product`)
+- `command`: CLI subcommand that triggered the request (`fetch`, `fetch-file`, `search`, `refresh`, `product`, `community`)
 - `product_key`: Product key derived from the request (empty for search)
 - `topic_href`: Content API href parameter (only for Content endpoint requests)
 
@@ -917,6 +1052,15 @@ When an agent needs information about an IBM product portfolio or specific produ
 2. **AI Synthesis & Comparison:** Use `ibmdocs product ai-summary <query>` to retrieve watsonx-generated product comparisons and optimal use case recommendations.
 3. **Fetch Product Overview:** Use `ibmdocs product get <slug>` to extract high-density product features, capabilities, and use cases into `<data>/kb/products/<slug>.md`.
 4. **Bridge to Deep Technical Documentation:** Inspect the `## Related Documentation` section generated in the product Markdown. Use the extracted `ibm.com/docs/...` URLs as input to `ibmdocs fetch <url> --recursive --depth 2` to fetch full API references and configuration manuals.
+
+### 17.6 Community Troubleshooting & Peer Knowledge Retrieval Workflow
+
+When an agent encounters runtime errors, undocumented configuration edge-cases, or needs real-world integration patterns not covered in official manuals:
+
+1. **Search Community Discussions:** Use `ibmdocs community search "<error-message-or-keyword>"` to find related discussion threads, solved questions, and practitioner workarounds.
+2. **Fetch Thread Solutions:** Use `ibmdocs community get <slug-or-url>` to read the full dialogue between users and IBM subject matter experts / IBM Champions, including verified solutions, configuration diagnostics, and troubleshooting commands.
+3. **Fetch Technical Deep-Dives:** Use `ibmdocs community blog <url-or-path>` to extract architectural tutorials and migration recipes authored by product engineering.
+4. **Synthesize & Cite:** Ground answers in community solutions while citing the original author, date, and link (`https://community.ibm.com/community/user/...`).
 
 ---
 

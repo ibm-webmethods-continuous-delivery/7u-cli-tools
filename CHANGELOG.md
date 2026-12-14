@@ -13,14 +13,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `product get <slug-or-url>` exports clean Markdown to `<data>/kb/products/<slug>.md` (slugs are validated; nested slugs supported) and caches the raw page under `cache/products/` (honours `--cache-ttl`).
   - DOM-based parsing with `golang.org/x/net/html` (now a direct dependency); shared pacing, 429 retry, `requests.log` (`command: "product"`), `--http-debug`, proxy and TLS options.
   - `--products-base-url` / `IBMDOCS_PRODUCTS_BASE_URL` to override the ibm.com base URL.
-- `kb/INDEX.md` lists the fetched product overviews.
-- `ibmdocs` agent skill: product discovery workflow.
+- **`ibmdocs community` (aliases `c`, `comm`)** — IBM Community peer discussions, Q&A and blogs on `https://community.ibm.com` (PRD §5.12, §7.6, §10.6, §17.6):
+  - `community search <query>` (`--type`, `--page`, `--sort relevance|date`, `--json`, `--url-only`), `get <slug-or-url>` (discussion or question with all replies), `blog <url-or-path>`, `group <slug-or-key>` (`--limit`).
+  - `get`/`blog` write Markdown to `<data>/kb/community/{discussions,blogs}/` and cache the raw page under `cache/community/` (honours `--cache-ttl`, `--refresh`; wrong-kind and error pages are never cached).
+  - `--community-base-url` / `IBMDOCS_COMMUNITY_BASE_URL` to override the community.ibm.com base URL.
+  - Shared HTTP core with `product` (`newHTTPClient`): pacing, 429 retry, `requests.log`, `--http-debug`, proxy and TLS options.
+- `kb/INDEX.md` lists the fetched product overviews and community pages; `kb/community/INDEX.md` is generated.
+- `ibmdocs` agent skill: product discovery and community troubleshooting workflows.
 
 ### Fixed
 - `build-kb` no longer fails with "walk cache" when `cache/content` does not exist yet.
 
 ### Notes
-- `kb/products/` is skipped by `build-kb` index generation and by `trim`.
+- `kb/products/` and `kb/community/` are skipped by `build-kb` index generation and by `trim`.
+- IBM Community search cannot filter by type server-side, so `--type` filters the returned page of 10 hits.
+- IBM Community blogs are addressed by author and date; `community blog` needs the URL or `author/yyyy/mm/dd/slug`.
+- Community content is user generated; cite author, date and link, and prefer official documentation on conflict.
 - IBM serves only page sizes 10, 20 and 30 for `product search --size`.
 
 ## [Unreleased] - archictl

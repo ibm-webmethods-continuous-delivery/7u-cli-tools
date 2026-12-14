@@ -104,9 +104,9 @@ func init() {
 	rootCmd.AddCommand(productCmd)
 }
 
-// newProductClient builds the catalog client plus the [RATE LIMIT] reporter
-// every product subcommand must call (deferred) before returning.
-func newProductClient() (*products.Client, func(), error) {
+// newHTTPClient builds the shared HTTP core plus the [RATE LIMIT] reporter
+// every command that uses it must call (deferred) before returning.
+func newHTTPClient() (*ibmdocs.Client, func(), error) {
 	logger := buildLogger(cfg.Verbose)
 	ibmdocs.ToolVersion = version
 
@@ -133,6 +133,16 @@ func newProductClient() (*products.Client, func(), error) {
 			fmt.Fprintln(os.Stderr,
 				"[RATE LIMIT] Wait a few minutes, then re-run the same command, optionally with a larger --delay (e.g. --delay 1s).")
 		}
+	}
+	return hc, report, nil
+}
+
+// newProductClient builds the catalog client plus the [RATE LIMIT] reporter
+// every product subcommand must call (deferred) before returning.
+func newProductClient() (*products.Client, func(), error) {
+	hc, report, err := newHTTPClient()
+	if err != nil {
+		return nil, nil, err
 	}
 	return products.New(hc, productFlags.baseURL), report, nil
 }

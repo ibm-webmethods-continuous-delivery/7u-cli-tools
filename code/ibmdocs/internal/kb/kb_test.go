@@ -1,9 +1,59 @@
 package kb
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
+
+func TestIsCommunityPath(t *testing.T) {
+	for in, want := range map[string]bool{
+		"community/discussions/x.md": true,
+		"community/blogs/a.md":       true,
+		"community":                  false,
+		"communityx/a.md":            false,
+		"demo/community/x.md":        false,
+	} {
+		if got := IsCommunityPath(in); got != want {
+			t.Errorf("IsCommunityPath(%q) = %v, want %v", in, got, want)
+		}
+	}
+}
+
+func TestWriteCommunityFileAndIndexes(t *testing.T) {
+	dir := t.TempDir()
+	p, err := WriteCommunityFile(dir, CommunityDiscussions, "question-x", "# How to fix X\n\nbody\n")
+	if err != nil || filepath.ToSlash(p) != filepath.ToSlash(filepath.Join(dir, "kb", "community", "discussions", "question-x.md")) {
+		t.Fatalf("WriteCommunityFile = %q, %v", p, err)
+	}
+	if _, err := WriteCommunityFile(dir, CommunityBlogs, "2025-08-12-post", "no heading\n"); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteTopLevelIndex(dir, nil); err != nil {
+		t.Fatal(err)
+	}
+	top, _ := os.ReadFile(filepath.Join(dir, "kb", "INDEX.md"))
+	for _, want := range []string{"## IBM Community", "How to fix X", "[discussions/question-x.md](community/discussions/question-x.md)", "2025-08-12-post"} {
+		if !strings.Contains(string(top), want) {
+			t.Errorf("top index lacks %q:\n%s", want, top)
+		}
+	}
+	idx, err := os.ReadFile(filepath.Join(dir, "kb", "community", "INDEX.md"))
+	if err != nil || !strings.Contains(string(idx), "](discussions/question-x.md)") || !strings.Contains(string(idx), "2 items") {
+		t.Errorf("community index: %v\n%s", err, idx)
+	}
+
+	// No community content: no section and no community index.
+	empty := t.TempDir()
+	if err := WriteTopLevelIndex(empty, nil); err != nil {
+		t.Fatal(err)
+	}
+	top, _ = os.ReadFile(filepath.Join(empty, "kb", "INDEX.md"))
+	if strings.Contains(string(top), "IBM Community") {
+		t.Errorf("unexpected community section:\n%s", top)
+	}
+}
 
 func TestExtractFrontmatter_APITopic(t *testing.T) {
 	md := `# Public APIs
@@ -167,7 +217,7 @@ func TestBrowserURLFromFrontmatter(t *testing.T) {
 	if got != want {
 		t.Errorf("BrowserURLFromFrontmatter() = %q, want %q", got, want)
 	}
-	
+
 	// Test with missing frontmatter fields
 	emptyFM := map[string]any{}
 	got = BrowserURLFromFrontmatter(emptyFM, "en")

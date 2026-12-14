@@ -33,23 +33,26 @@ const (
 
 	// EnvProductsBaseURL overrides the ibm.com base URL used by `product` commands.
 	EnvProductsBaseURL = "IBMDOCS_PRODUCTS_BASE_URL"
+
+	// EnvCommunityBaseURL overrides the community.ibm.com base URL used by `community` commands.
+	EnvCommunityBaseURL = "IBMDOCS_COMMUNITY_BASE_URL"
 )
 
 // Config is populated from global flags and passed into every command.
 type Config struct {
-	DataDir      string
-	Lang         string
-	Verbose      bool
-	NoColor      bool
-	HTTPDebug    bool
-	CDNBaseURL   string
-	Delay        time.Duration
-	CacheTTL     time.Duration
+	DataDir    string
+	Lang       string
+	Verbose    bool
+	NoColor    bool
+	HTTPDebug  bool
+	CDNBaseURL string
+	Delay      time.Duration
+	CacheTTL   time.Duration
 	// ProxyURL is an explicit HTTP/HTTPS proxy URL (e.g. "http://proxy.corp:3128").
 	// When non-empty it overrides any HTTP_PROXY / HTTPS_PROXY environment variables.
-	ProxyURL     string
+	ProxyURL string
 	// TLSCABundle is a path to an additional PEM CA bundle to append to the
 	// system certificate pool. Needed when the proxy performs TLS inspection
 	// and its signing CA is not already present in /etc/ssl/certs/.
-	TLSCABundle  string
+	TLSCABundle string
 }

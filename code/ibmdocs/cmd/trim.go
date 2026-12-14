@@ -51,8 +51,8 @@ Trim order: stubs first, then oldest, then smallest substantive topics.`,
 				return err
 			}
 			rel, _ := filepath.Rel(kbDir, path)
-			if kb.IsProductsPath(rel) {
-				return nil // product overviews are not documentation topics
+			if kb.IsProductsPath(rel) || kb.IsCommunityPath(rel) {
+				return nil // product overviews and community pages are not documentation topics
 			}
 			parts := strings.Split(filepath.ToSlash(rel), "/")
 			if len(parts) < 2 {

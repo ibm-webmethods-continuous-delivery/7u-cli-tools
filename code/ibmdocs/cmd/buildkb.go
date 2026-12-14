@@ -245,7 +245,7 @@ func rebuildIndexes(dataDir string) error {
 			return err
 		}
 		rel, _ := filepath.Rel(kbDir, path)
-		if kb.IsProductsPath(rel) {
+		if kb.IsProductsPath(rel) || kb.IsCommunityPath(rel) {
 			return nil
 		}
 		parts := strings.Split(filepath.ToSlash(rel), "/")

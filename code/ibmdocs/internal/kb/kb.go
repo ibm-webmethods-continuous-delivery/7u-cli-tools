@@ -284,8 +284,76 @@ func listProductSlugs(dataDir string) []string {
 	return slugs
 }
 
+// CommunityDir is the kb/ sub-folder that holds IBM Community content
+// (`ibmdocs community get|blog`). Like ProductsDir it is not a documentation
+// product key: index and trim walkers must skip it.
+const CommunityDir = "community"
+
+// Community sections below kb/community/.
+const (
+	CommunityDiscussions = "discussions"
+	CommunityBlogs       = "blogs"
+)
+
+// IsCommunityPath reports whether a kb-relative, slash-separated path lies
+// inside kb/community/.
+func IsCommunityPath(rel string) bool {
+	return strings.HasPrefix(filepath.ToSlash(rel), CommunityDir+"/")
+}
+
+// WriteCommunityFile writes kb/community/<section>/<name>.md. name must
+// already be validated (see community.Client).
+func WriteCommunityFile(dataDir, section, name, markdown string) (string, error) {
+	path := filepath.Join(dataDir, "kb", CommunityDir, section, name+".md")
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return "", err
+	}
+	return path, os.WriteFile(path, []byte(markdown), 0o644)
+}
+
+type communityItem struct {
+	rel   string // path relative to kb/community/, slash-separated
+	title string
+}
+
+// listCommunity returns every kb/community/{discussions,blogs}/*.md file with
+// the title taken from its first "# " heading, sorted by path.
+func listCommunity(dataDir string) []communityItem {
+	root := filepath.Join(dataDir, "kb", CommunityDir)
+	var items []communityItem
+	for _, section := range []string{CommunityDiscussions, CommunityBlogs} {
+		entries, err := os.ReadDir(filepath.Join(root, section))
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".md") {
+				continue
+			}
+			text, _ := os.ReadFile(filepath.Join(root, section, e.Name()))
+			title := firstHeading(string(text))
+			if title == "" {
+				title = strings.TrimSuffix(e.Name(), ".md")
+			}
+			items = append(items, communityItem{section + "/" + e.Name(), title})
+		}
+	}
+	return items
+}
+
+// writeCommunityTable renders items as a Markdown table with links prefixed by linkPrefix.
+func writeCommunityTable(sb *strings.Builder, items []communityItem, linkPrefix string) {
+	sb.WriteString("| Title | Section | File |\n|---|---|---|\n")
+	for _, it := range items {
+		section := it.rel[:strings.Index(it.rel, "/")]
+		fmt.Fprintf(sb, "| %s | %s | [%s](%s%s) |\n", it.title, section, it.rel, linkPrefix, it.rel)
+	}
+	sb.WriteString("\n")
+}
+
 // WriteTopLevelIndex writes kb/INDEX.md across all products, plus a Products
-// section listing every kb/products/*.md overview page found on disk.
+// section listing every kb/products/*.md overview page found on disk and an
+// IBM Community section for kb/community/ (which also gets its own INDEX.md).
 func WriteTopLevelIndex(dataDir string, productTopicCounts map[string]int) error {
 	now := time.Now().UTC().Format("2006-01-02 15:04 UTC")
 	var sb strings.Builder
@@ -309,6 +377,18 @@ func WriteTopLevelIndex(dataDir string, productTopicCounts map[string]int) error
 			fmt.Fprintf(&sb, "| `%s` | [%s.md](%s/%s.md) |\n", s, s, ProductsDir, s)
 		}
 		sb.WriteString("\n")
+	}
+
+	if items := listCommunity(dataDir); len(items) > 0 {
+		sb.WriteString("## IBM Community\n\n")
+		writeCommunityTable(&sb, items, CommunityDir+"/")
+
+		var csb strings.Builder
+		fmt.Fprintf(&csb, "# IBM Community — Index\n\n_Generated: %s · %d items_\n\n", now, len(items))
+		writeCommunityTable(&csb, items, "")
+		if err := os.WriteFile(filepath.Join(dataDir, "kb", CommunityDir, "INDEX.md"), []byte(csb.String()), 0o644); err != nil {
+			return err
+		}
 	}
 
 	if err := os.MkdirAll(filepath.Join(dataDir, "kb"), 0o755); err != nil {
