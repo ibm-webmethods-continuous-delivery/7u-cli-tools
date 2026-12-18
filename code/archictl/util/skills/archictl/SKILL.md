@@ -100,6 +100,14 @@ model:
     kids: [...]
 ```
 
+### View YAML gotchas
+
+- Child `b:` bounds are relative to the parent; bendpoint `startX/startY` and `endX/endY` are offsets from the centre of the source and target objects respectively, not absolute coordinates.
+- A leaf can be written inline as `- o:<id> x y w h`; an object with `kids:` or `textPosition` needs the `o:<id>:` + `b:` form.
+- A nested child keeps its own `c:<rel-id>` entries. A relation whose two ends are nested inside each other is not drawn.
+- After `join`, run `validate` and `roundtrip`, and keep a copy of the model made before the join.
+- For a layout check without Archi, render the split view to SVG and count crossings before joining. See the layout rules in `archi-base` §5.
+
 ## 4. Validate and check
 
 ```bash

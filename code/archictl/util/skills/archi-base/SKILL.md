@@ -113,7 +113,19 @@ When asked to build or extend a model:
 
 ---
 
-## 5. AWS quick-reference (no archetype file yet)
+## 5. Diagram layout rules
+
+Apply when creating or rearranging a view:
+
+1. **Focus in the centre.** Put the object the view is about in the middle. Consumers on one side, platform/provider on the other, infrastructure and storage beneath.
+2. **Nest instead of connecting.** If A composes/aggregates B, nest B inside A and keep only the `c:` entry on B; the line is not drawn. When an element has two possible parents (e.g. realm in a cluster, and pod composes realm), nest the relation with the larger fan-out and draw the other as parallel lines.
+3. **No line through unrelated boxes.** Wrap lines around boxes with bendpoints. Lines of different kinds should not cross.
+4. **Same-kind overlap is fine.** Parallel or fanned-in lines of the same relationship kind may overlap or cross.
+5. **Align on a grid.** Keep chains (pod, PVC, storage class) in one column, at least 40 px between rows, and place small satellites (functions, interfaces) in a row or column beside their owner.
+6. **Keep associations visibly distinct from containment.** Place associated objects outside the container they relate to.
+7. **Measure, don't guess.** After editing, check the rendered result or count crossings; a row layout cannot always reach zero (the middle element of a row has only two free sides).
+
+## 6. AWS quick-reference (no archetype file yet)
 
 | AWS Resource | ArchiMate Type | Notes |
 |---|---|---|
