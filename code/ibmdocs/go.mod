@@ -5,7 +5,7 @@ go 1.26.9
 require (
 	github.com/JohannesKaufmann/html-to-markdown/v2 v2.5.2
 	github.com/spf13/cobra v1.8.1
-	golang.org/x/net v0.62.0
+	golang.org/x/net v0.64.0
 )
 
 require (
